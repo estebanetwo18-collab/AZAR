@@ -7,7 +7,7 @@
   "TYC_CORTO": "",
   "FINAL_FUTBOL": true,
   "_notas": {
-    "fuente_oferta": "Monto y código tomados de los videos de referencia (Keyla_Anim_*_9x16) y aprobados por el cliente el 2026-12-07. No se pudo leer la landing: no está en el repo y azarlatino.com responde 403 desde el entorno de render.",
+    "fuente_oferta": "Banner oficial de Azar Latino Costa Rica (noticias.azarlatino.com/es-cr, revisado 2026-12-08): 'PACK DE BIENVENIDA · Te regalamos hasta ₡500.000 por tus primeros depósitos'. En los videos se dice 'PACK DE BIENVENIDA · HASTA ₡500.000 EN TUS PRIMEROS DEPÓSITOS' (sin 'te regalamos', para no sugerir algo gratis sin condiciones). Código aprobado por el cliente el 2026-12-07.",
     "FINAL_FUTBOL": "true = concepto 9 usa 'LA FINAL SE VIVE DISTINTO' (final del Apertura 16-20 dic, o 23-26 dic si hay gran final). false = versión genérica 'LA EMOCIÓN SE VIVE DISTINTO'.",
     "como_cambiar": "Editá los valores y volvé a correr: python3 src/render.py <conceptos>",
     "LEGAL": "Pie del cierre. Por pedido del cliente (2026-12-08) se quitaron '18+' y 'Aplican T&C' de los videos. Dejalo vacío (\"\") para quitar también 'Jugá con responsabilidad'.",

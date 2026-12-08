@@ -144,7 +144,7 @@ def tap(d, x, y, p):
 VW, VH = 680, 380
 
 @lru_cache(None)
-def voucher_base(label="EDICIÓN DICIEMBRE"):
+def voucher_base(label="PACK DE BIENVENIDA"):
     im = Image.new("RGBA", (VW, VH), (0, 0, 0, 0))
     yy, xx = np.mgrid[0:VH, 0:VW].astype(np.float32)
     g = (xx / VW * 0.6 + yy / VH * 0.4)
@@ -173,7 +173,7 @@ def voucher_base(label="EDICIÓN DICIEMBRE"):
     im.alpha_composite(_shade(bw, 1.15, 0.85), (VW - 67 - 100, -26))
     return im
 
-def voucher(t, t0, count_t0=None, count_dur=1.0, label="EDICIÓN DICIEMBRE"):
+def voucher(t, t0, count_t0=None, count_dur=1.0, label="PACK DE BIENVENIDA"):
     """Tarjeta con el monto. Entra con un giro en Y (escala horizontal, expo-out) y la cruza un brillo."""
     p = EXPO(prog(t, t0, t0 + 0.55))
     if p <= 0: return None
@@ -182,6 +182,7 @@ def voucher(t, t0, count_t0=None, count_dur=1.0, label="EDICIÓN DICIEMBRE"):
     d.text((44, 92), "HASTA", font=font("monti-ExtraBold", 30), fill=GOLD)
     f = font("monti-Black", 108); s = money(v)
     d.text((40, 120), s, font=f, fill=WHITE, stroke_width=0)
+    d.text((46, 236), "EN TUS PRIMEROS DEPÓSITOS", font=font("monti-ExtraBold", 24), fill=(255, 236, 200))
     ph = prog(t, t0 + 0.7, t0 + 1.4)                              # brillo
     if 0 < ph < 1:
         g = Image.new("L", (VW, VH), 0); gd = ImageDraw.Draw(g); x = -200 + (VW + 400) * IO(ph)
@@ -195,7 +196,7 @@ def voucher(t, t0, count_t0=None, count_dur=1.0, label="EDICIÓN DICIEMBRE"):
 
 
 # ------------------------------------------------------------------ etiqueta de precio en paralelogramo con borde neón
-def price_tag(t, t0, count_t0=None, count_dur=1.0, w=600, h=250, label="HASTA"):
+def price_tag(t, t0, count_t0=None, count_dur=1.0, w=620, h=290, label="HASTA"):
     p = EXPO(prog(t, t0, t0 + 0.5))
     if p <= 0: return None
     sk = 60; pad = 40
@@ -220,6 +221,7 @@ def price_tag(t, t0, count_t0=None, count_dur=1.0, w=600, h=250, label="HASTA"):
     d.text((x, y), main, font=f1, fill=(255, 255, 255, a))
     x2 = x + f1.getlength(main) + 4
     if dec: d.text((x2, y + 10), "." + dec, font=f2, fill=GOLD + (a,))
+    d.text((x - 8, pad + h - 62), "EN TUS PRIMEROS DEPÓSITOS", font=font("monti-ExtraBold", 26), fill=(255, 236, 200, a))
     return im
 
 # ------------------------------------------------------------------ objetos flotando con profundidad

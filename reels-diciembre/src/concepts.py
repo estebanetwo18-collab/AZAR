@@ -71,8 +71,8 @@ class C01(Base):
     def setup(self):
         self.k = Keyla(FILES["P1"], 1.1, tint=(255, 190, 140), rim=(255, 160, 80), rim_side="r", rim_amt=0.5)
         self.h = Block([self.L(self.hook[0], "h", 104), self.L(self.hook[1], "band", 92)], LX, 300, t_in=-0.3, t_out=1.45, gap=6)
-        self.o = Block([self.L("TU BONO DE", "h", 104), self.L("BIENVENIDA", "band", 96)], LX, 300, t_in=1.75, gap=6)
-        self.note("HASTA", M(CFG["BONO_MAX"]), "EDICIÓN DICIEMBRE", f"CÓDIGO  {CFG['CODIGO']}")
+        self.o = Block([self.L("TU PACK DE", "h", 104), self.L("BIENVENIDA", "band", 96)], LX, 300, t_in=1.75, gap=6)
+        self.note("HASTA", M(CFG["BONO_MAX"]), "PACK DE BIENVENIDA", "EN TUS PRIMEROS DEPÓSITOS", f"CÓDIGO  {CFG['CODIGO']}")
         self.y_end = 975
         self.note(CFG["CTA"], f"CÓDIGO: {CFG['CODIGO']}", CFG["LEGAL"])
         self.sp = Field(10, 5, (8, 16), [GOLD, (255, 236, 200)], area=(600, 640, 1000, 960), vel=(0, -30), core=1.0, op=(0.5, 1.0), twinkle=3)
@@ -118,8 +118,8 @@ class C02(Base):
     def setup(self):
         self.k = Keyla(FILES["P3"], 1.0, tint=(240, 215, 165), tint_amt=0.12, rim=(255, 200, 120), rim_side="l", bright=0.92)
         self.h = Block([self.L(self.hook[0], "h", 96), self.L(self.hook[1], "band", 92)], LX, 300, t_in=-0.3, t_out=1.4, gap=6)
-        self.o = Block([self.L("¡UN EXTRA", "neon", 132), self.L("DE BIENVENIDA", "band", 80)], LX, 300, t_in=1.68, gap=10)
-        self.note("HASTA", M(CFG["BONO_MAX"]))
+        self.o = Block([self.L("¡UN EXTRA", "neon", 132), self.L("PACK DE BIENVENIDA", "band", 72)], LX, 300, t_in=1.68, gap=10)
+        self.note("HASTA", M(CFG["BONO_MAX"]), "EN TUS PRIMEROS DEPÓSITOS")
         self.trails = LightTrails([((-120, 1500), (300, 700), (700, 560), (1200, 860)), ((1200, 420), (820, 980), (380, 1160), (-120, 900))], 1.45, seed=2)
         self.y_end = 960
         self.note(CFG["CTA"], f"CÓDIGO: {CFG['CODIGO']}", CFG["LEGAL"])
@@ -153,9 +153,9 @@ class C03(Base):
         self.k = Keyla(FILES["P3"], 1.12, tint=(255, 205, 160), rim=(255, 210, 130), rim_side="both", rim_amt=0.5, bright=0.95)
         self.h = Block([self.L(self.hook[0], "h", 104), self.L(self.hook[1], "band", 92)], LX, 300, t_in=-0.3, t_out=1.4, gap=6)
         self.n = [Line(s, "outline", 330) for s in "321"]
-        self.o = Block([self.L("ARRANCÁ CON TU", "h", 90), self.L("BONO DE BIENVENIDA", "band", 64)], LX, 300, t_in=1.7, gap=6)
-        self.amt_b = Block([self.L("HASTA", "gold", 40), self.amt(2.15, 136)], LX + 44, 640, t_in=1.95, gap=4)
-        self.y_end = 930
+        self.o = Block([self.L("ARRANCÁ CON TU", "h", 90), self.L("PACK DE BIENVENIDA", "band", 64)], LX, 300, t_in=1.7, gap=6)
+        self.amt_b = Block([self.L("HASTA", "gold", 40), self.amt(2.15, 136), self.L("EN TUS PRIMEROS DEPÓSITOS", "subb", 30)], LX + 44, 640, t_in=1.95, gap=4)
+        self.y_end = 960
         self.conf = Confetti(1.42, 90, 3, x=(-40, 1120), y0=(-400, -40))
         self.note(CFG["CTA"], f"CÓDIGO: {CFG['CODIGO']}", CFG["LEGAL"])
 
@@ -181,7 +181,7 @@ class C03(Base):
                 if t0 + 0.2 < t < t0 + 0.3: TEXT_BOXES.append((LX, 600, LX + ln.size_wh()[0], 600 + ln.size_wh()[1]))
         a = EXPO(prog(t, 1.9, 2.35))
         if a > 0:
-            glass(cv, (LX, 620, LX + 700 * (0.4 + 0.6 * a), 880), 30, tint=(255, 220, 180), op=0.12, alpha=a)
+            glass(cv, (LX, 620, LX + 700 * (0.4 + 0.6 * a), 925), 30, tint=(255, 220, 180), op=0.12, alpha=a)
         self.o.draw(cv, t); self.amt_b.draw(cv, t)
         end_card(cv, t, 4.8, LX, self.y_end)
 
@@ -195,8 +195,8 @@ class C04(Base):
     def setup(self):
         self.k = Keyla(FILES["P2"], 0.95, tint=(235, 205, 235), tint_amt=0.1, rim=(190, 110, 255), rim_side="l", rim_amt=0.6, bright=0.93)
         self.h = Block([self.L(self.hook[0], "h", 92), self.L(self.hook[1], "band", 90)], LX, 300, t_in=-0.3, t_out=2.05, gap=6)
-        self.o = Block([self.L("TU BONO DE", "h", 104), self.L("BIENVENIDA", "band", 96)], LX, 300, t_in=3.28, gap=6)
-        self.note("HASTA", M(CFG["BONO_MAX"]), "EDICIÓN DICIEMBRE", f"CÓDIGO  {CFG['CODIGO']}")
+        self.o = Block([self.L("TU PACK DE", "h", 104), self.L("BIENVENIDA", "band", 96)], LX, 300, t_in=3.28, gap=6)
+        self.note("HASTA", M(CFG["BONO_MAX"]), "PACK DE BIENVENIDA", "EN TUS PRIMEROS DEPÓSITOS", f"CÓDIGO  {CFG['CODIGO']}")
         self.y_end = 975
         self.slot = props.SlotMachine((1.45, 1.75, 2.05))
         self.conf = Confetti(2.1, 60, 7, x=(0, 700), y0=(500, 760), spread=1.8)
@@ -244,9 +244,9 @@ class C05(Base):
         if self.hook[2]: lines.append(self.L(self.hook[2], "gold", 40))
         self.h = Block(lines, RX, 300, "r", t_in=-0.3, gap=6)
         y2 = self.h.y + self.h.height() + 50
-        self.o = Block([self.L("BONO DE BIENVENIDA · HASTA", "gold", 30), self.amt(1.85, 128)], RX - 36, y2 + 28, "r", t_in=1.55, gap=6)
-        self.gbox = (RX - 640, y2, RX, y2 + 230)
-        self.y_end = y2 + 290
+        self.o = Block([self.L("PACK DE BIENVENIDA · HASTA", "gold", 30), self.amt(1.85, 128), self.L("EN TUS PRIMEROS DEPÓSITOS", "subb", 28)], RX - 36, y2 + 28, "r", t_in=1.55, gap=6)
+        self.gbox = (RX - 640, y2, RX, y2 + 272)
+        self.y_end = y2 + 330
         self.fl = props.Floaters([(150, 520, "orn", 58, 0.25, ORANGE), (420, 360, "orn", 30, 0.45, GOLD), (960, 1180, "orn", 80, 0.9, (220, 60, 30)),
                                   (90, 980, "gift", 54, 0.85, ORANGE), (700, 1120, "orn", 40, 0.35, GOLD), (560, 230, "orn", 70, 0.95, GOLD)])
         self.note(CFG["CTA"], f"CÓDIGO: {CFG['CODIGO']}", CFG["LEGAL"])
@@ -276,9 +276,9 @@ class C06(Base):
     ID, SLUG, DUR, COVER_T = "06", "pasos", 15.0, 12.0
     BG = bgs.Grafito; TRANS = "pantallas que deslizan (expo) + barrido diagonal al cierre"
     VARIANTS = {"A": dict(file="06A_pasos_hook-3pasos", hook=("REGISTRATE", "EN 3 PASOS")),
-                "B": dict(file="06B_pasos_hook-rapido", hook=("ASÍ DE RÁPIDO", "SACÁS TU BONO"))}
+                "B": dict(file="06B_pasos_hook-rapido", hook=("ASÍ DE RÁPIDO", "SACÁS TU PACK"))}
     MUSIC = "tropical"; ELEMENTS = "celular con la app paso a paso, números en círculo"
-    STEPS = [(1.6, "REGISTRATE"), (4.6, "PONÉ EL CÓDIGO"), (7.6, "ACTIVÁ TU BONO")]
+    STEPS = [(1.6, "REGISTRATE"), (4.6, "PONÉ EL CÓDIGO"), (7.6, "ACTIVÁ TU PACK")]
     END = 10.6
     def setup(self):
         self.k = Keyla(FILES["P3"], 1.0, tint=(245, 215, 190), rim=(255, 160, 90), rim_side="r", rim_amt=0.55, bright=0.95)
@@ -287,13 +287,13 @@ class C06(Base):
         for i, (t0, lab) in enumerate(self.STEPS):
             t1 = self.STEPS[i + 1][0] if i < 2 else self.END
             self.steps.append((t0, t1, Block([self.L(lab, "band", 80)], LX + 112, 314, t_in=t0 + 0.08, t_out=t1 - 0.42), i + 1))
-        self.rem = Block([self.L("BONO DE BIENVENIDA", "gold", 32), self.L(f"HASTA {M(CFG['BONO_MAX'])}", "subb", 26)],
+        self.rem = Block([self.L("PACK DE BIENVENIDA", "gold", 32), self.L(f"HASTA {M(CFG['BONO_MAX'])} EN TUS PRIMEROS DEPÓSITOS", "subb", 24)],
                          LX, 432, t_in=1.75, t_out=self.END - 0.45, gap=10)
-        self.o = Block([self.L("TU BONO DE", "h", 92), self.L("BIENVENIDA", "band", 84), self.L("HASTA", "gold", 36),
-                        self.amt(self.END + 0.4, 110, 0.7)], LX, 300, t_in=self.END, gap=6)
+        self.o = Block([self.L("TU PACK DE", "h", 92), self.L("BIENVENIDA", "band", 84), self.L("HASTA", "gold", 36),
+                        self.amt(self.END + 0.4, 110, 0.7), self.L("EN TUS PRIMEROS DEPÓSITOS", "subb", 28)], LX, 300, t_in=self.END, gap=6)
         self.y_end = self.o.y + self.o.height() + 40
         self.note("Casino y deportes", "en un solo lugar", "Crear cuenta", "Nombre", "Correo", "Celular", "CREAR CUENTA",
-                  "Código promocional", "Código aplicado", "CONTINUAR", "BONO DE BIENVENIDA", "ACTIVAR BONO", "¡LISTO!",
+                  "Código promocional", "Código aplicado", "CONTINUAR", "PACK DE BIENVENIDA", "ACTIVAR PACK", "en tus primeros depósitos", "¡LISTO!",
                   CFG["CTA"], f"CÓDIGO: {CFG['CODIGO']}", CFG["LEGAL"])
 
     def sfx(self):
@@ -340,11 +340,12 @@ class C06(Base):
         d = ImageDraw.Draw(scr); sw = scr.width
         g, lid = props.gift_body(150, 112), props.gift_lid(150, 112)
         scr.alpha_composite(g, (int(sw / 2 - g.width / 2), 104)); scr.alpha_composite(lid, (int(sw / 2 - lid.width / 2), 104 - lid.height + 70))
-        props.centered(d, sw, 284, "BONO DE BIENVENIDA", font("mont-ExtraBold", 23), GOLD)
+        props.centered(d, sw, 284, "PACK DE BIENVENIDA", font("mont-ExtraBold", 23), GOLD)
         props.centered(d, sw, 326, "HASTA", font("mont-Bold", 19), WHITE)
         props.centered(d, sw, 356, M(count_value(t, 8.0, 1.0)), font("mont-Black", 48), WHITE)
+        props.centered(d, sw, 420, "en tus primeros depósitos", font("mont-SemiBold", 18), (210, 210, 210))
         done = t > 9.65
-        props.button(d, sw, 490, "¡LISTO!" if done else "ACTIVAR BONO", False, (52, 150, 80) if done else ORANGE)
+        props.button(d, sw, 490, "¡LISTO!" if done else "ACTIVAR PACK", False, (52, 150, 80) if done else ORANGE)
         props.tap(d, sw / 2, 521, prog(t, 9.55, 10.0))
 
     def phone_at(self, t):
@@ -389,7 +390,7 @@ class C07(Base):
     MUSIC = "pop"; ELEMENTS = "tarjetas de vidrio numeradas, una por razón"
     VARIANTS = {"A": dict(file="07A_razones_hook-3razones", hook=("3 RAZONES PARA", "EMPEZAR HOY")),
                 "B": dict(file="07B_razones_hook-tedoy", hook=("MAE, TE DOY", "3 RAZONES"))}
-    ITEMS = [(1.5, "CASINO Y DEPORTES", "EN UN SOLO LUGAR"), (2.95, "BONO DE BIENVENIDA", "HASTA {}"),
+    ITEMS = [(1.5, "CASINO Y DEPORTES", "EN UN SOLO LUGAR"), (2.95, "PACK DE BIENVENIDA", "HASTA {} EN TUS PRIMEROS DEPÓSITOS"),
              (4.35, "JUGÁS DESDE EL CEL", "DESDE DONDE ESTÉS")]
     def setup(self):
         kw = dict(tint=(255, 205, 160), rim=(255, 175, 95), rim_side="l", rim_amt=0.5)
@@ -450,8 +451,8 @@ class C08(Base):
         if self.hook[1]: ls.append(self.L(self.hook[1], "outline", 96))
         ls.append(self.L(self.hook[2], "band", 84))
         self.h = Block(ls, RX, 300, "r", t_in=-0.3, t_out=1.4, gap=6)
-        self.o = Block([self.L("TU BONO DE", "outline", 104), self.L("BIENVENIDA", "band", 96)], RX, 300, "r", t_in=1.67, gap=6)
-        self.note("HASTA", M(CFG["BONO_MAX"]))
+        self.o = Block([self.L("TU PACK DE", "outline", 104), self.L("BIENVENIDA", "band", 96)], RX, 300, "r", t_in=1.67, gap=6)
+        self.note("HASTA", M(CFG["BONO_MAX"]), "EN TUS PRIMEROS DEPÓSITOS")
         self.y_end = 920
         self.fl = props.Floaters([(560, 1700, "gift", 60, 0.3, ORANGE), (700, 1560, "gift", 44, 0.45, ORANGE), (980, 1500, "orn", 36, 0.4, GOLD),
                                   (470, 1340, "orn", 28, 0.5, ORANGE), (900, 260, "gift", 74, 0.92, ORANGE)])
@@ -470,7 +471,7 @@ class C08(Base):
 
     def ui(self, cv, t):
         self.h.draw(cv, t); self.o.draw(cv, t)
-        pt = props.price_tag(t, 1.95, 2.1, 0.9, w=560, h=230)
+        pt = props.price_tag(t, 1.95, 2.1, 0.9, w=600, h=280)
         if pt is not None:
             p = EXPO(prog(t, 1.95, 2.45))
             paste(cv, pt, RX + 40 - pt.width / 2 + (1 - p) * 160, 705, p, text=p > 0.98)
@@ -491,8 +492,8 @@ class C09(Base):
         self.k = Keyla(FILES["P2"], 0.95, tint=(240, 232, 220), tint_amt=0.08, rim=(255, 245, 225), rim_side="l", rim_amt=0.6, bright=0.9)
         self.h = Block([self.L(self.hook[0], "h", 104), self.L(self.hook[1], "band", 92)], LX, 300, t_in=-0.3, t_out=1.4, gap=6)
         self.m = Block([self.L("CASINO Y DEPORTES", "h", 80), self.L("EN UN SOLO LUGAR", "band", 76)], LX, 300, t_in=1.68, t_out=3.05, gap=6)
-        self.o = Block([self.L("BONO DE", "neon", 116), self.L("BIENVENIDA", "band", 92)], LX, 300, t_in=3.47, gap=10)
-        self.note("HASTA", M(CFG["BONO_MAX"]))
+        self.o = Block([self.L("PACK DE", "neon", 116), self.L("BIENVENIDA", "band", 92)], LX, 300, t_in=3.47, gap=10)
+        self.note("HASTA", M(CFG["BONO_MAX"]), "EN TUS PRIMEROS DEPÓSITOS")
         self.y_end = 965
         self.trails = LightTrails([((-100, 1300), (260, 760), (700, 640), (1200, 780)), ((1180, 1250), (760, 700), (360, 600), (-100, 700))], 3.3,
                                   colors=((255, 245, 225), GOLD, (255, 150, 50)), seed=4)
@@ -552,12 +553,12 @@ class C10(Base):
         self.ks = {p: Keyla(FILES[p], 1.0, **kw) for p in FILES}
         self.beats = [
             Block([self.L(self.hook[0], "h", 140 if self.v == "A" else 130), self.L(self.hook[1], "band", 120 if self.v == "A" else 86)], LX, 300, t_in=-0.3, t_out=1.05, gap=6),
-            Block([self.L("TU BONO DE", "neon", 112), self.L("BIENVENIDA", "band", 96)], LX, 300, t_in=1.22, t_out=2.25, gap=10),
-            Block([self.L("HASTA", "gold", 46), self.amt(2.5, 150, 0.75)], LX, 320, t_in=2.42, t_out=3.45, gap=4),
+            Block([self.L("TU PACK DE", "neon", 112), self.L("BIENVENIDA", "band", 96)], LX, 300, t_in=1.22, t_out=2.25, gap=10),
+            Block([self.L("HASTA", "gold", 46), self.amt(2.5, 150, 0.75), self.L("EN TUS PRIMEROS DEPÓSITOS", "subb", 32)], LX, 320, t_in=2.42, t_out=3.45, gap=4),
             Block([self.L("REGISTRATE", "neonor", 130), self.L("DE UNA", "band", 104)], LX, 300, t_in=3.62, t_out=4.05, gap=10),
         ]
-        self.o = Block([self.L("TU BONO DE", "h", 92), self.L("BIENVENIDA", "band", 84), self.L("HASTA", "gold", 36),
-                        self.L(M(CFG["BONO_MAX"]), "amt", 110)], LX, 300, t_in=4.22, gap=12)
+        self.o = Block([self.L("TU PACK DE", "h", 92), self.L("BIENVENIDA", "band", 84), self.L("HASTA", "gold", 36),
+                        self.L(M(CFG["BONO_MAX"]), "amt", 110), self.L("EN TUS PRIMEROS DEPÓSITOS", "subb", 28)], LX, 300, t_in=4.22, gap=12)
         self.y_end = self.o.y + self.o.height() + 44
         self.conf = Confetti(4.2, 80, 9, x=(-40, 1120), y0=(-400, -40))
         self.note(CFG["CTA"], f"CÓDIGO: {CFG['CODIGO']}", CFG["LEGAL"])
