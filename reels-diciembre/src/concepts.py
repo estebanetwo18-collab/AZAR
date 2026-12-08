@@ -137,7 +137,7 @@ class C02(Base):
         pt = props.price_tag(t, 2.1, 2.25, 0.9)
         if pt is not None:
             p = EXPO(prog(t, 2.1, 2.6))
-            paste(cv, pt, LX - 40 + (1 - p) * -160 + pt.width / 2, 790, p, text=p > 0.98)
+            paste(cv, pt, LX - 26 + (1 - p) * -160 + pt.width / 2, 790, p, text=p > 0.98)
         end_card(cv, t, 4.8, LX, self.y_end)
         diag_sweep(cv, t, 1.42, 0.5)
 
@@ -273,7 +273,7 @@ class C05(Base):
 
 # ======================================================================= 06 TUTORIAL 3 PASOS
 class C06(Base):
-    ID, SLUG, DUR, COVER_T = "06", "pasos", 14.0, 12.0
+    ID, SLUG, DUR, COVER_T = "06", "pasos", 15.0, 12.0
     BG = bgs.Grafito; TRANS = "pantallas que deslizan (expo) + barrido diagonal al cierre"
     VARIANTS = {"A": dict(file="06A_pasos_hook-3pasos", hook=("REGISTRATE", "EN 3 PASOS")),
                 "B": dict(file="06B_pasos_hook-rapido", hook=("ASÍ DE RÁPIDO", "SACÁS TU BONO"))}
@@ -369,7 +369,7 @@ class C06(Base):
         if t < self.END + 0.2:
             pin = EXPO(prog(t, 0.55, 1.1)); pout = IO(prog(t, self.END - 0.45, self.END))
             fy = math.sin(t * 2 * math.pi / 3.2) * 5
-            paste(cv, self.phone_at(t), LX + 204 + c * 1.1, 850 + (1 - pin) * 900 + pout * 950 + fy, pin, text=pin > 0.98 and pout < 0.02)
+            paste(cv, self.phone_at(t), LX + 220 + c * 1.1, 850 + (1 - pin) * 900 + pout * 950 + fy, pin, text=pin > 0.98 and pout < 0.02)
 
     def ui(self, cv, t):
         self.h.draw(cv, t)
@@ -540,7 +540,7 @@ class C09(Base):
 
 # ======================================================================= 10 ¡DE UNA, MAE!
 class C10(Base):
-    ID, SLUG, DUR, COVER_T = "10", "deuna", 8.0, 5.4
+    ID, SLUG, DUR, COVER_T = "10", "deuna", 8.4, 5.4
     BG = bgs.Terraza; TRANS = "match cuts cada 0,6 s con zoom-through de 300 ms"
     MUSIC = "dembow"; ELEMENTS = "cortes al ritmo, titulares neón, confeti al cierre"
     VARIANTS = {"A": dict(file="10A_deuna_hook-deuna", hook=("¡DE UNA,", "MAE!")),

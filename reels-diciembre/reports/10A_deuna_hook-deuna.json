@@ -1,0 +1,28 @@
+{
+ "id": "10",
+ "variant": "A",
+ "file": "10A_deuna_hook-deuna.mp4",
+ "duration": 8.4,
+ "bg": "Terraza nocturna con ciudad desenfocada y baranda de vidrio",
+ "transition": "match cuts cada 0,6 s con zoom-through de 300 ms",
+ "music": "dembow",
+ "elements": "cortes al ritmo, titulares neón, confeti al cierre",
+ "copy": [
+  "¡DE UNA,",
+  "MAE!",
+  "TU BONO DE",
+  "BIENVENIDA",
+  "HASTA",
+  "₡500.000",
+  "REGISTRATE",
+  "DE UNA",
+  "CÓDIGO: PURAVIDAA205",
+  "Jugá con responsabilidad"
+ ],
+ "safe_zone_violations": [],
+ "n_violations": 0,
+ "cta_seconds_end": 3.73,
+ "legal_seconds_end": 3.33,
+ "size_mb": 14.01,
+ "has_audio": true
+}

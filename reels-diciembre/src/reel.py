@@ -491,6 +491,8 @@ class Post:
         hy = (2.0 * math.sin(t * 1.07 + 0.4) + 1.2 * math.sin(t * 2.29 + 2.0)) * hand
         z = 1.02 * zoom
         cx, cy = W / 2 - dx - hx, H / 2 - dy - hy
+        mx, my = W / 2 - W / z / 2, H / 2 - H / z / 2          # el recorte nunca sale del cuadro
+        cx = min(max(cx, W / 2 - mx), W / 2 + mx); cy = min(max(cy, H / 2 - my), H / 2 + my)
         rgb = img.convert("RGB")
         if blur_z > 0.004:
             acc = np.zeros((H, W, 3), np.float32)

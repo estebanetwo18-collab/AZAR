@@ -1,6 +1,7 @@
 """Render de los reels + portadas + hojas de contacto + revisión de cumplimiento.
 
 Uso:  python3 src/render.py            -> los 10 conceptos, variantes A y B
+      python3 src/render.py --solo-hojas -> rehace hojas de contacto y revisión sin renderizar
       python3 src/render.py 01 06      -> solo esos conceptos
 """
 import json, os, re, subprocess, sys, unicodedata
@@ -70,8 +71,11 @@ def contact(name, dur, n=8):
 def main(ids):
     for d in (OUT, COV, SHEETS, REP): os.makedirs(d, exist_ok=True)
     jobs = [(c.ID, v) for c in concepts.CONCEPTS if (not ids or c.ID in ids) for v in ("A", "B")]
-    with Pool(min(4, len(jobs))) as p:
-        reps = p.map(job, jobs, chunksize=1)
+    if HOJAS:      # solo hojas + revisión, leyendo los reportes ya generados
+        reps = [json.load(open(os.path.join(REP, concepts.BY_ID[c].VARIANTS[v]["file"] + ".json"))) for c, v in jobs]
+    else:
+        with Pool(min(4, len(jobs))) as p:
+            reps = p.map(job, jobs, chunksize=1)
     sheets = [contact(r["file"][:-4], r["duration"]) for r in reps]
     tag = "todos" if not ids else "_".join(ids)
     full = Image.new("RGB", (sheets[0].width, sum(s.height for s in sheets)), (18, 18, 18)); y = 0
@@ -104,5 +108,7 @@ def main(ids):
     open(os.path.join(REP, f"cumplimiento_{tag}.md"), "w").write("\n".join(md))
     print("\n".join(rows)); print("TODO OK" if ok_all else "HAY OBSERVACIONES")
 
+HOJAS = "--solo-hojas" in sys.argv
+
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main([a for a in sys.argv[1:] if not a.startswith("--")])
