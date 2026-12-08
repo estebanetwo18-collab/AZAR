@@ -15,7 +15,10 @@ OUT, COV, SHEETS, REP = (os.path.join(ROOT, d) for d in ("out", "covers", "conta
 
 FORBIDDEN = ["ganancia segura", "garantiz", "dinero facil", "hacete rico", "hazte rico", "multiplica", "gratis", "aguinaldo",
              "deuda", "pagar cuentas", "pagá tus", "paga tus", "santa", "duende", "papa noel", "gana ", "gana!", "ganá", "ganar",
-             "premio", "seguro que", "sin riesgo", "facil plata", "plata facil", "100%"]
+             "premio", "seguro que", "sin riesgo", "facil plata", "plata facil", "100%",
+             # pedido del cliente (2026-12-08): nada de casino ni palabras relacionadas en pantalla
+             "casino", "apuest", "apost", "tragamoneda", "ruleta", "jackpot", "slot", "jugá", "jugas", "jugar", "juego",
+             "giros", "girá", "gira y", "cuota", "momio", "empate", "fichas", "suerte"]
 
 def norm(s):
     return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if unicodedata.category(c) != "Mn")

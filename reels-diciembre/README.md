@@ -23,6 +23,7 @@ Necesita `ffmpeg`. Para rehacer los recortes de Keyla también hace falta `rembg
 
 ## Versión 3 (2026-12-08)
 - **Tipografía:** Montserrat Black Italic en mayúsculas, como el reel de referencia de Keyla. La primera línea va sobre una caja naranja ajustada y el resto en blanco con sombra oscura.
+- **Sin palabras sensibles:** nada de "casino", apuestas, juego, giros, suerte, etc. en pantalla ni en los copys (se verifica en la revisión automática). El concepto 4 ya no usa tragamonedas.
 - **Sin "18+" ni "Aplican T&C" en los videos** (pedido del cliente). El cierre queda así: REGISTRATE y CÓDIGO: PURAVIDAA205. "Jugá con responsabilidad" también se quitó a pedido del cliente; para volver a mostrarlo, escribilo en `LEGAL` en `config.json`.
 - **Música y efectos de sonido** originales (ver `creditos-stock.md`).
 - **Elementos nuevos, con una mezcla distinta por concepto:**
@@ -32,7 +33,7 @@ Necesita `ffmpeg`. Para rehacer los recortes de Keyla también hace falta `rembg
   | 01 | La gift card sale volando de la caja de regalo, con confeti |
   | 02 | Titular neón, estelas de luz y etiqueta de precio neón |
   | 03 | Conteo 3-2-1 en contorno, confeti y monto en panel de vidrio |
-  | 04 | La gift card sale de la tragamonedas |
+  | 04 | Tres regalos que se sacuden; el del medio se abre y sale la gift card |
   | 05 | Esferas y regalos flotando en profundidad, con el monto sobre vidrio |
   | 06 | App paso a paso |
   | 07 | Tarjetas de vidrio numeradas |

@@ -188,9 +188,9 @@ class C03(Base):
 # ======================================================================= 04 TRAGAMONEDAS
 class C04(Base):
     ID, SLUG, DUR, COVER_T = "04", "gira", 9.0, 3.8
-    BG = bgs.EstudioNeon; TRANS = "la gift card sale de la tragamonedas + whip pan con motion blur"
-    MUSIC = "dembow"; ELEMENTS = "tragamonedas, gift card que sale de la máquina, confeti"
-    VARIANTS = {"A": dict(file="04A_gira_hook-descubri", hook=("GIRÁ Y DESCUBRÍ", "TU REGALO")),
+    BG = bgs.EstudioNeon; TRANS = "la gift card sale del regalo del medio + whip pan con motion blur"
+    MUSIC = "dembow"; ELEMENTS = "tres regalos que se sacuden, el del medio se abre, gift card, confeti"
+    VARIANTS = {"A": dict(file="04A_gira_hook-descubri", hook=("ADIVINÁ QUÉ", "TE TRAJE")),
                 "B": dict(file="04B_gira_hook-guarde", hook=("¿YA VISTE LO QUE", "TE GUARDÉ?"))}
     def setup(self):
         self.k = Keyla(FILES["P2"], 0.95, tint=(235, 205, 235), tint_amt=0.1, rim=(190, 110, 255), rim_side="l", rim_amt=0.6, bright=0.93)
@@ -198,12 +198,12 @@ class C04(Base):
         self.o = Block([self.L("TU PACK DE", "h", 104), self.L("BIENVENIDA", "band", 96)], LX, 300, t_in=3.28, gap=6)
         self.note("HASTA", M(CFG["BONO_MAX"]), "PACK DE BIENVENIDA", "EN TUS PRIMEROS DEPÓSITOS", f"CÓDIGO  {CFG['CODIGO']}")
         self.y_end = 975
-        self.slot = props.SlotMachine((1.45, 1.75, 2.05))
+        self.gifts = [(130, 0.56, 0.0), (320, 0.68, 0.33), (505, 0.56, 0.66)]   # x, escala, fase
         self.conf = Confetti(2.1, 60, 7, x=(0, 700), y0=(500, 760), spread=1.8)
         self.note(CFG["CTA"], f"CÓDIGO: {CFG['CODIGO']}", CFG["LEGAL"])
 
     def sfx(self):
-        return [(0.0, "whoosh", 0.5), (0.2, "spin", 1.85), (1.45, "clunk", 0.9), (1.75, "clunk", 0.9), (2.05, "clunk", 1.0),
+        return [(0.0, "whoosh", 0.5), (0.45, "swish", 0.4), (0.95, "swish", 0.4), (1.45, "swish", 0.5), (1.75, "riser", 0.6), (2.05, "pop", 1.0),
                 (2.1, "ding", 0.9), (2.12, "sparkle", 0.9), (2.25, "whoosh", 0.7), (3.0, "whip", 1.0), (3.5, "roll", 0.9),
                 (4.9, "whoosh", 0.6), (5.05, "pop", 0.6)]
 
@@ -215,7 +215,13 @@ class C04(Base):
         self.k.draw(cv, t, W + 20 - self.k.img.width / 2 + c, H + 40, t_in=-0.35, frm="right")
         if t < 3.23:
             a = EXPO(prog(t, -0.2, 0.4)); out = IO(prog(t, 2.25, 2.7))
-            paste(cv, self.slot.render(t), 330 + c * 0.9, 880 + (1 - a) * 260 + out * 120, a * (1 - out), 1 - 0.15 * out)
+            for i, (gx, gs, ph) in enumerate(self.gifts):
+                ai = EXPO(prog(t, -0.2 + 0.08 * i, 0.4 + 0.08 * i)) * (1 - out)
+                shake = math.sin(t * 26) * 4 * max(0.0, math.sin(math.pi * ((t * 2 + ph) % 1))) * (t < 2.0)
+                gy = 960 + (1 - ai) * 240
+                paste(cv, props.gift_body(), gx + c * 0.9, gy, ai, gs, rot=shake)
+                lp = EXPO(prog(t, 2.05, 2.6)) if i == 1 else 0.0          # se abre el del medio
+                paste(cv, props.gift_lid(), gx + c * 0.9 + lp * 120, gy - 150 * gs - lp * 380, ai * (1 - lp), gs, rot=shake - lp * 30)
         self.conf.draw(cv, t, c * 0.6)
 
     def ui(self, cv, t):
@@ -225,7 +231,7 @@ class C04(Base):
             v = props.voucher(t, 2.2, 3.4, 0.9)
             if v is not None:
                 p = EXPO(prog(t, 2.2, 2.8))
-                paste(cv, v, 330 + 108 * p, 880 - 180 * p, 1, 0.5 + 0.42 * p, rot=(1 - p) * -10, text=p > 0.98)
+                paste(cv, v, 320 + 118 * p, 900 - 200 * p, 1, 0.5 + 0.42 * p, rot=(1 - p) * -10, text=p > 0.98)
         else:
             v = props.voucher(t, 2.2, 3.4, 0.9)
             paste(cv, v, LX + 362, 760, 1, 0.92, rot=math.sin(t * 1.3) * 1.2, text=True)
@@ -292,7 +298,7 @@ class C06(Base):
         self.o = Block([self.L("TU PACK DE", "h", 92), self.L("BIENVENIDA", "band", 84), self.L("HASTA", "gold", 36),
                         self.amt(self.END + 0.4, 110, 0.7), self.L("EN TUS PRIMEROS DEPÓSITOS", "subb", 28)], LX, 300, t_in=self.END, gap=6)
         self.y_end = self.o.y + self.o.height() + 40
-        self.note("Casino y deportes", "en un solo lugar", "Crear cuenta", "Nombre", "Correo", "Celular", "CREAR CUENTA",
+        self.note("Todo el entretenimiento", "en un solo lugar", "Crear cuenta", "Nombre", "Correo", "Celular", "CREAR CUENTA",
                   "Código promocional", "Código aplicado", "CONTINUAR", "PACK DE BIENVENIDA", "ACTIVAR PACK", "en tus primeros depósitos", "¡LISTO!",
                   CFG["CTA"], f"CÓDIGO: {CFG['CODIGO']}", CFG["LEGAL"])
 
@@ -309,7 +315,7 @@ class C06(Base):
         d = ImageDraw.Draw(scr); sw = scr.width
         d.rectangle((0, 0, sw, scr.height), fill=(26, 16, 11))
         for i in range(7): d.ellipse((sw / 2 - 150 + i * 8, 110 + i * 6, sw / 2 + 150 - i * 8, 320 - i * 6), fill=(58 + i * 20, 26 + i * 7, 12))
-        d.text((34, 372), "Casino y deportes", font=font("mont-Bold", 25), fill=WHITE)
+        d.text((34, 372), "Todo el entretenimiento", font=font("mont-Bold", 19), fill=WHITE)
         d.text((34, 408), "en un solo lugar", font=font("mont-SemiBold", 21), fill=(215, 215, 215))
         props.button(d, sw, 490, "REGISTRATE")
     def s_reg(self, scr, t):
@@ -390,8 +396,8 @@ class C07(Base):
     MUSIC = "pop"; ELEMENTS = "tarjetas de vidrio numeradas, una por razón"
     VARIANTS = {"A": dict(file="07A_razones_hook-3razones", hook=("3 RAZONES PARA", "EMPEZAR HOY")),
                 "B": dict(file="07B_razones_hook-tedoy", hook=("MAE, TE DOY", "3 RAZONES"))}
-    ITEMS = [(1.5, "CASINO Y DEPORTES", "EN UN SOLO LUGAR"), (2.95, "PACK DE BIENVENIDA", "HASTA {} EN TUS PRIMEROS DEPÓSITOS"),
-             (4.35, "JUGÁS DESDE EL CEL", "DESDE DONDE ESTÉS")]
+    ITEMS = [(1.5, "TODO EL ENTRETENIMIENTO", "EN UN SOLO LUGAR"), (2.95, "PACK DE BIENVENIDA", "HASTA {} EN TUS PRIMEROS DEPÓSITOS"),
+             (4.35, "TODO DESDE EL CEL", "DESDE DONDE ESTÉS")]
     def setup(self):
         kw = dict(tint=(255, 205, 160), rim=(255, 175, 95), rim_side="l", rim_amt=0.5)
         self.ks = {"P1": Keyla(FILES["P1"], 0.86, **kw), "P2": Keyla(FILES["P2"], 0.9, **kw), "P3": Keyla(FILES["P3"], 0.95, **kw)}
@@ -491,13 +497,13 @@ class C09(Base):
     def setup(self):
         self.k = Keyla(FILES["P2"], 0.95, tint=(240, 232, 220), tint_amt=0.08, rim=(255, 245, 225), rim_side="l", rim_amt=0.6, bright=0.9)
         self.h = Block([self.L(self.hook[0], "h", 104), self.L(self.hook[1], "band", 92)], LX, 300, t_in=-0.3, t_out=1.4, gap=6)
-        self.m = Block([self.L("CASINO Y DEPORTES", "h", 80), self.L("EN UN SOLO LUGAR", "band", 76)], LX, 300, t_in=1.68, t_out=3.05, gap=6)
+        self.m = Block([self.L("TODO EL ENTRETENIMIENTO", "h", 80), self.L("EN UN SOLO LUGAR", "band", 76)], LX, 300, t_in=1.68, t_out=3.05, gap=6)
         self.o = Block([self.L("PACK DE", "neon", 116), self.L("BIENVENIDA", "band", 92)], LX, 300, t_in=3.47, gap=10)
         self.note("HASTA", M(CFG["BONO_MAX"]), "EN TUS PRIMEROS DEPÓSITOS")
         self.y_end = 965
         self.trails = LightTrails([((-100, 1300), (260, 760), (700, 640), (1200, 780)), ((1180, 1250), (760, 700), (360, 600), (-100, 700))], 3.3,
                                   colors=((255, 245, 225), GOLD, (255, 150, 50)), seed=4)
-        self.note("EN VIVO", "LOCAL   VS   VISITA", "Local", "Empate", "Visita", CFG["CTA"], f"CÓDIGO: {CFG['CODIGO']}", CFG["LEGAL"])
+        self.note("EN VIVO", "LOCAL   VS   VISITA", "0 - 0", "1ER TIEMPO", CFG["CTA"], f"CÓDIGO: {CFG['CODIGO']}", CFG["LEGAL"])
 
     def sfx(self):
         return [(0.0, "crowd", 9.0), (0.0, "whoosh", 0.5), (1.42, "whip", 1.0), (1.7, "swish", 0.6), (3.22, "whip", 1.0),
@@ -511,10 +517,8 @@ class C09(Base):
         if int(t * 2) % 2 == 0: d.ellipse((24, 26, 38, 40), fill=ORANGE)
         d.text((46, 22), "EN VIVO", font=font("mont-ExtraBold", 18), fill=WHITE)
         props.centered(d, sw, 330, "LOCAL   VS   VISITA", font("mont-ExtraBold", 22), WHITE)
-        for i, lab in enumerate(["Local", "Empate", "Visita"]):
-            x = 22 + i * (sw - 44) / 3
-            d.rounded_rectangle((x + 4, 390, x + (sw - 44) / 3 - 4, 450), 12, fill=(42, 42, 46), outline=GOLD if (i == 0 and t > 1.0) else (60, 60, 60), width=3)
-            f = font("mont-Bold", 17); l, tt, r, b = f.getbbox(lab); d.text((x + (sw - 44) / 6 - (r - l) / 2 - l, 412 - tt), lab, font=f, fill=WHITE)
+        props.centered(d, sw, 372, "0 - 0", font("mont-Black", 52), WHITE)           # marcador (sin cuotas ni botones de apuesta)
+        props.centered(d, sw, 440, "1ER TIEMPO", font("mont-Bold", 17), (190, 190, 190))
         props.button(d, sw, 500, CFG["CTA"])
 
     def fx(self, t):
