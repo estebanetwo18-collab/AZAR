@@ -5,7 +5,7 @@ Todos los textos usan voseo tico y cumplen las reglas de la campaña:
 - Sin promesas de resultados ni montos ganados.
 - Sin "gratis", "garantizado", "dinero fácil" ni equivalentes.
 - Nada sobre el aguinaldo, deudas o cuentas.
-- El bono siempre va con "Aplican T&C" y cierre 18+.
+- Por pedido del cliente (2026-12-08), los **videos** ya no muestran "Aplican T&C" ni "18+". Se mantienen aquí, en el texto del anuncio, para cubrir la política de juego de Meta en Costa Rica. Si también hay que quitarlos de aquí, conviene confirmarlo antes con legal.
 
 Botón sugerido en Meta: **Registrarte** (o "Más información" si la cuenta no tiene ese CTA disponible).
 
@@ -32,7 +32,7 @@ Botón sugerido en Meta: **Registrarte** (o "Más información" si la cuenta no 
 - **Descripción:** Registrate con PURAVIDAA205 · Aplican T&C
 
 ## 05 · Tengo algo para vos esta Navidad — `05A_paravos_hook-tengoalgo.mp4` / `05B_paravos_hook-tetraje.mp4`
-- **Texto principal:** Mae, tengo algo para vos esta Navidad Registrate con mi código PURAVIDAA205 y llevate un bono de bienvenida de hasta ₡500.000. Pura vida. 18+ · Jugá con responsabilidad · Aplican T&C.
+- **Texto principal:** Mae, tengo algo para vos esta Navidad. Registrate con mi código PURAVIDAA205 y llevate un bono de bienvenida de hasta ₡500.000. Pura vida. 18+ · Jugá con responsabilidad · Aplican T&C.
 - **Título:** Keyla te trae algo
 - **Descripción:** Bono de bienvenida hasta ₡500.000 · Aplican T&C
 

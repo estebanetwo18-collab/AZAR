@@ -18,6 +18,7 @@ CFG = json.load(open(os.path.join(ROOT, "config.json"), encoding="utf-8"))
 
 W, H, FPS = 1080, 1920, 30
 SAFE_TOP, SAFE_BOT = int(H * 0.14), int(H * 0.65)   # 268 .. 1248
+SAFE_X = int(W * 0.06)                                  # 64 px de margen lateral
 ORANGE, BLACK, WHITE, GOLD = (255, 90, 31), (11, 11, 11), (255, 255, 255), (245, 197, 66)
 LX, RX = 76, 1004            # márgenes de la columna de texto
 
@@ -43,6 +44,9 @@ def count_value(t, t0, dur=1.0):
 def font(kind, size):
     if kind == "anton": return ImageFont.truetype(A("fonts", "Anton-Regular.ttf"), size)
     if kind == "bebas": return ImageFont.truetype(A("fonts", "BebasNeue-Regular.ttf"), size)
+    if kind.startswith("monti"):     # Montserrat itálica (tipografía de la campaña de referencia de Keyla)
+        f = ImageFont.truetype(A("fonts", "Montserrat-Italic-VF.ttf"), size)
+        f.set_variation_by_name((kind.split("-")[1] if "-" in kind else "Black") + " Italic"); return f
     f = ImageFont.truetype(A("fonts", "Montserrat-VF.ttf"), size)
     f.set_variation_by_name(kind.split("-")[1] if "-" in kind else "Bold")
     return f
@@ -56,7 +60,7 @@ def soft_shadow(img, blur=5, off=3, op=0.35):
     return out, pad
 
 @lru_cache(4096)
-def word_img(w, kind, size, color, track, shadow=True):
+def word_img(w, kind, size, color, track, shadow=True, outline=False):
     """Palabra con tracking ajustado. Devuelve (img, pad, advance, top_offset)."""
     f = font(kind, size)
     asc, desc = f.getmetrics()
@@ -64,16 +68,31 @@ def word_img(w, kind, size, color, track, shadow=True):
     for ch in w:
         xs.append(x); x += f.getlength(ch) + track
     adv = x - track
-    im = Image.new("RGBA", (int(adv) + 14, asc + desc + 10), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    for ch, cx in zip(w, xs): d.text((cx + 6, 4), ch, font=f, fill=color)
-    if shadow: im, pad = soft_shadow(im)
+    im = Image.new("RGBA", (int(adv) + 14 + (int(size * 0.2) if kind.startswith("monti") else 0), asc + desc + 10), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    sw = max(2, size // 38) if outline else 0
+    for ch, cx in zip(w, xs):
+        if outline: d.text((cx + 6, 4), ch, font=f, fill=(0, 0, 0, 0), stroke_width=sw, stroke_fill=color)
+        else: d.text((cx + 6, 4), ch, font=f, fill=color)
+    if outline == "neon":            # tubo de neón: contorno + núcleo claro + resplandor
+        pad = 40
+        big = Image.new("RGBA", (im.width + pad * 2, im.height + pad * 2), (0, 0, 0, 0)); big.alpha_composite(im, (pad, pad))
+        a = big.getchannel("A")
+        glow = Image.new("RGBA", big.size, color + (0,)); glow.putalpha(a.filter(ImageFilter.GaussianBlur(14)).point(lambda v: min(255, v * 3)))
+        glow2 = Image.new("RGBA", big.size, color + (0,)); glow2.putalpha(a.filter(ImageFilter.GaussianBlur(5)).point(lambda v: min(255, v * 2)))
+        core = Image.new("RGBA", big.size, (255, 246, 220, 0)); core.putalpha(a.filter(ImageFilter.MinFilter(3)).point(lambda v: int(v * 0.7)))
+        out = Image.new("RGBA", big.size, (0, 0, 0, 0))
+        for l in (glow, glow2, big, core): out.alpha_composite(l)
+        return out, pad, adv
+    if shadow: im, pad = soft_shadow(im, 7, 5, 0.62) if kind.startswith("monti") else soft_shadow(im)
     else: pad = 0
     return im, pad, adv
 
 STYLE = {  # kind -> (fuente, color, tracking relativo)
-    "h": ("anton", WHITE, -0.012), "band": ("anton", WHITE, -0.010), "gold": ("mont-ExtraBold", GOLD, 0.03),
-    "sub": ("mont-SemiBold", WHITE, 0.0), "subb": ("mont-Bold", WHITE, 0.0), "amt": ("mont-Black", WHITE, -0.025),
-    "bandamt": ("mont-Black", WHITE, -0.025), "list": ("mont-ExtraBold", WHITE, -0.005), "goldh": ("anton", GOLD, -0.01),
+    # Titulares: Montserrat Black Italic en mayúsculas, como el reel de referencia de Keyla (pedido del cliente, 2026-12-08)
+    "h": ("monti-Black", WHITE, -0.02), "band": ("monti-Black", WHITE, -0.02), "gold": ("monti-ExtraBold", GOLD, 0.0),
+    "sub": ("monti-ExtraBold", WHITE, -0.005), "subb": ("monti-ExtraBold", WHITE, -0.005), "amt": ("monti-Black", WHITE, -0.03),
+    "bandamt": ("monti-Black", WHITE, -0.03), "list": ("monti-ExtraBold", WHITE, -0.01), "goldh": ("monti-Black", GOLD, -0.02),
+    "outline": ("monti-Black", WHITE, -0.02), "neon": ("monti-Black", GOLD, -0.01), "neonor": ("monti-Black", (255, 140, 60), -0.01),
 }
 
 def _layout(s, kind, size):
@@ -81,14 +100,14 @@ def _layout(s, kind, size):
     f = font(fk, size)
     asc, desc = f.getmetrics()
     words = s.split(" ")
-    imgs = [word_img(w, fk, size, col, round(tr * size, 2), kind not in ("band", "bandamt")) for w in words]
+    imgs = [word_img(w, fk, size, col, round(tr * size, 2), kind not in ("band", "bandamt", "outline", "neon", "neonor"), "neon" if kind in ("neon", "neonor") else kind == "outline") for w in words]
     sp = f.getlength(" ") * 0.85
     xs, x = [], 0.0
     for im, pad, adv in imgs:
         xs.append(x); x += adv + sp
     width = x - sp
     # caja de tinta real (mayúsculas): desde el tope de la "H" hasta la línea base
-    l, t, r, b = f.getbbox("HÁ" if kind in ("h", "band", "goldh") else "HÁgp")
+    l, t, r, b = f.getbbox("HÁ" if kind in ("h", "band", "goldh", "outline", "neon", "neonor") else "HÁgp")
     return imgs, xs, width, t, b
 
 TEXT_BOXES = []
@@ -126,14 +145,19 @@ class Line:
         self.kind, self.size, self.count = kind, size, count
         self.band = kind in ("band", "bandamt")
         self.s = None; self._lay(s)
+        maxw = 900                        # márgenes laterales de seguridad (6 %)
+        for _ in range(6):
+            w = self.size_wh()[0] if not count else self.size_wh()[0] * 1.08
+            if w <= maxw: break
+            self.size = max(30, int(self.size * maxw / w) - 1); self.s = None; self._lay(s)
 
     def _lay(self, s):
         if s == self.s: return
         self.s = s
         self.imgs, self.xs, self.width, self.top, self.base = _layout(s, self.kind, self.size)
         self.hgt = self.base - self.top
-        self.padx = int(self.size * 0.24) if self.band else 0
-        self.pady = int(self.size * 0.16) if self.band else 0
+        self.padx = int(self.size * 0.14) if self.band else 0
+        self.pady = int(self.size * 0.11) if self.band else 0
 
     def size_wh(self): return int(self.width + 2 * self.padx), int(self.hgt + 2 * self.pady)
 
@@ -163,7 +187,8 @@ class Line:
             dy = (1 - p) * travel - q * travel
             words.alpha_composite(im, (int(pad + self.padx + self.xs[i] - 6 - wp), int(pad + self.pady - self.top - 4 + dy - wp)))
         cm = Image.new("L", canvas.size, 0)   # ventana del renglón (la "línea" detrás de la que sale el texto)
-        ImageDraw.Draw(cm).rectangle((0, pad + self.pady - int(self.size * 0.14), canvas.width, pad + self.pady + self.hgt + int(self.size * 0.2)), fill=255)
+        ex = 26 if self.kind in ('neon', 'neonor') else 0
+        ImageDraw.Draw(cm).rectangle((0, pad + self.pady - int(self.size * 0.14) - ex, canvas.width, pad + self.pady + self.hgt + int(self.size * 0.2) + ex), fill=255)
         words.putalpha(ImageChops.multiply(words.getchannel("A"), cm))
         canvas.alpha_composite(words)
         return canvas
@@ -192,7 +217,7 @@ class Block:
 # ------------------------------------------------------------------ CTA, código y legal
 @lru_cache(None)
 def pill_img(s, kind="cta", size=46, minw=0):
-    f = font("mont-ExtraBold", size)
+    f = font("monti-ExtraBold", size)
     l, t, r, b = f.getbbox(s)
     padx, pady = int(size * 1.05), int(size * 0.55)
     w, h = max(minw, r - l + padx * 2), b - t + pady * 2
@@ -204,9 +229,9 @@ def pill_img(s, kind="cta", size=46, minw=0):
 
 @lru_cache(None)
 def legal_img(size=34, maxw=928):
-    s = CFG["LEGAL"]; f = font("mont-Bold", size); l, t, r, b = f.getbbox(s)
+    s = CFG["LEGAL"]; f = font("monti-Bold", size); l, t, r, b = f.getbbox(s)
     while r - l + 44 > maxw:
-        size -= 1; f = font("mont-Bold", size); l, t, r, b = f.getbbox(s)
+        size -= 1; f = font("monti-Bold", size); l, t, r, b = f.getbbox(s)
     w, h = r - l + 44, b - t + 26
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, w - 1, h - 1), 12, fill=(8, 8, 8, 185))
@@ -249,6 +274,7 @@ def end_card(cv, t, t0, x, y, align="l", minw=430, code_size=32, legal_x=None, l
     if im is not None: paste(cv, im, ax(code.width, align, x) + code.width / 2 + dx, yc + code.height / 2, 1, s, text=True)
     yl = yc + code.height + gap
     p = EXPO(prog(t, t0 + 0.28, t0 + 0.75))
+    if not CFG.get("LEGAL"): return yl
     if p > 0:
         la = legal_align or align; lx = legal_x if legal_x is not None else x
         paste(cv, lg, ax(lg.width, la, lx) + dx, yl + (1 - p) * 22, p, anchor="tl", text=True)
@@ -502,10 +528,83 @@ def render(frame_fn, duration, out_path, cover_t=None, cover_path=None):
         arr = frame_fn(t)
         vis.append((bool(FLAGS.get("cta")), bool(FLAGS.get("legal"))))
         for (x0, y0, x1, y1) in TEXT_BOXES:
-            if y0 < SAFE_TOP - 4 or y1 > SAFE_BOT + 4 or x0 < -4 or x1 > W + 4:
+            if y0 < SAFE_TOP - 4 or y1 > SAFE_BOT + 4 or x0 < SAFE_X - 30 or x1 > W - SAFE_X + 30:   # 30 px = sombra/pad del render
                 viol.append((round(t, 2), (x0, y0, x1, y1)))
         if cover_path and cover_t is not None and i == int(round(cover_t * FPS)):
             Image.fromarray(arr).save(cover_path)
         pr.stdin.write(arr.tobytes())
     pr.stdin.close(); pr.wait()
     return viol, vis
+
+
+# ------------------------------------------------------------------ elementos nuevos: confeti y vidrio
+@lru_cache(None)
+def _confetti_piece(c, w, h, ang):
+    im = Image.new("RGBA", (w, h), c + (255,))
+    sh = np.asarray(im, np.float32).copy(); sh[..., :3] *= np.linspace(1.15, 0.8, h)[:, None, None]
+    im = Image.fromarray(np.clip(sh, 0, 255).astype(np.uint8), "RGBA")
+    return im.rotate(ang, resample=Image.BICUBIC, expand=True)
+
+class Confetti:
+    """Confeti de papel naranja/dorado/blanco que cae girando (se ve el giro 3D por el ancho que cambia)."""
+    def __init__(self, t0, n=70, seed=1, x=(0, W), y0=(-300, -40), spread=1.0):
+        R = random.Random(seed); self.t0 = t0
+        self.p = [dict(x=R.uniform(*x), y=R.uniform(*y0), vx=R.uniform(-90, 90) * spread, vy=R.uniform(260, 520), c=R.choice([ORANGE, GOLD, GOLD, WHITE, (255, 140, 60)]),
+                       w=R.randint(14, 24), h=R.randint(7, 11), ang=R.uniform(0, 360), spin=R.uniform(-260, 260), flip=R.uniform(4, 11), ph=R.uniform(0, 6.28)) for _ in range(n)]
+
+    def draw(self, cv, t, dx=0):
+        a = t - self.t0
+        if a < 0 or a > 4.5: return
+        for q in self.p:
+            x = q["x"] + q["vx"] * a + 30 * math.sin(a * 2 + q["ph"]) + dx; y = q["y"] + q["vy"] * a
+            if y > H + 40: continue
+            fw = max(2, int(q["w"] * abs(math.cos(a * q["flip"] + q["ph"]))))
+            ang = int((q["ang"] + q["spin"] * a) // 15 * 15) % 360
+            paste(cv, _confetti_piece(q["c"], fw, q["h"], ang), x, y, min(1.0, (4.5 - a) / 0.8))
+
+def glass(cv, box, radius=28, tint=(255, 255, 255), op=0.10, border=0.28, blur=22, alpha=1.0):
+    """Panel de vidrio esmerilado: desenfoca lo que hay detrás, aclara y suma un borde fino."""
+    if alpha <= 0.01: return
+    x0, y0, x1, y1 = [int(v) for v in box]; x0, y0 = max(0, x0), max(0, y0); x1, y1 = min(W, x1), min(H, y1)
+    if x1 - x0 < 4 or y1 - y0 < 4: return
+    reg = cv.crop((x0, y0, x1, y1)).filter(ImageFilter.GaussianBlur(blur))
+    reg = Image.blend(reg, Image.new("RGBA", reg.size, tint + (255,)), op)
+    m = Image.new("L", reg.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, reg.width - 1, reg.height - 1), radius, fill=int(255 * alpha))
+    cv.paste(reg, (x0, y0), m)
+    lay = Image.new("RGBA", reg.size, (0, 0, 0, 0))
+    ImageDraw.Draw(lay).rounded_rectangle((0, 0, reg.width - 1, reg.height - 1), radius, outline=(255, 255, 255, int(255 * border * alpha)), width=2)
+    cv.alpha_composite(lay, (x0, y0))
+
+
+# ------------------------------------------------------------------ estelas de luz (light trails)
+class LightTrails:
+    """Estelas de luz que barren detrás del sujeto: se dibujan (expo-out) y luego un brillo recorre la curva."""
+    def __init__(self, curves, t0=0.0, colors=((255, 150, 50), GOLD, (255, 210, 140)), width=(5, 3, 2), seed=1):
+        self.curves = []
+        for k, (p0, p1, p2, p3) in enumerate(curves):
+            u = np.linspace(0, 1, 160)[:, None]
+            pts = ((1 - u) ** 3) * np.array(p0) + 3 * ((1 - u) ** 2) * u * np.array(p1) + 3 * (1 - u) * u ** 2 * np.array(p2) + u ** 3 * np.array(p3)
+            for j in range(3):            # haz de 3 líneas paralelas por curva
+                off = (j - 1) * 14
+                self.curves.append((pts + np.array([0, off]), colors[(k + j) % len(colors)], width[j % len(width)], 0.12 * k + 0.05 * j))
+        self.t0 = t0
+
+    def draw(self, cv, t, dx=0, op=1.0):
+        q = 4
+        lay = Image.new("RGBA", (W // q, H // q), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+        sharp = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ds = ImageDraw.Draw(sharp)
+        for pts, c, w, delay in self.curves:
+            p = EXPO(prog(t, self.t0 + delay, self.t0 + delay + 0.9))
+            if p <= 0: continue
+            n = max(2, int(len(pts) * p)); P = pts[:n] + np.array([dx, 0])
+            d.line([tuple(v / q) for v in P], fill=c + (int(200 * op),), width=max(2, w * 3 // q + 2))
+            ds.line([tuple(v) for v in P], fill=c + (int(230 * op),), width=w)
+            hpos = ((t - self.t0 - delay) * 0.45) % 1.4                 # brillo que viaja por la curva
+            if hpos < 1:
+                i = int(hpos * (len(pts) - 1))
+                if i < n:
+                    seg = P[max(0, i - 10): i + 1]
+                    if len(seg) > 1: ds.line([tuple(v) for v in seg], fill=(255, 250, 235, int(255 * op)), width=w + 2)
+        glow = lay.filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BILINEAR)
+        glow.putalpha(glow.getchannel("A").point(lambda v: min(255, v * 2)))
+        cv.alpha_composite(glow); cv.alpha_composite(sharp.filter(ImageFilter.GaussianBlur(0.8)))

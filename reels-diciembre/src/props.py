@@ -139,3 +139,128 @@ def tap(d, x, y, p):
         e = EXPO(p); r = 18 + 46 * e
         d.ellipse((x - r, y - r, x + r, y + r), outline=(255, 255, 255, int(200 * (1 - p))), width=4)
         d.ellipse((x - 14, y - 14, x + 14, y + 14), fill=(255, 255, 255, int(170 * (1 - p))))
+
+# ------------------------------------------------------------------ tarjeta de bono (gift card con foil dorado)
+VW, VH = 680, 380
+
+@lru_cache(None)
+def voucher_base(label="EDICIÓN DICIEMBRE"):
+    im = Image.new("RGBA", (VW, VH), (0, 0, 0, 0))
+    yy, xx = np.mgrid[0:VH, 0:VW].astype(np.float32)
+    g = (xx / VW * 0.6 + yy / VH * 0.4)
+    base = np.stack([255 - g * 40, 96 - g * 40, 40 - g * 22], -1)
+    stripes = (np.sin((xx + yy) * 0.09) > 0.92) * 10                 # textura diagonal sutil
+    base = np.clip(base + stripes[..., None], 0, 255)
+    card = Image.fromarray(base.astype(np.uint8)).convert("RGBA")
+    m = Image.new("L", (VW, VH), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, VW - 1, VH - 1), 30, fill=255)
+    im.paste(card, (0, 0), m); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((3, 3, VW - 4, VH - 4), 28, outline=GOLD, width=6)                        # foil
+    d.rounded_rectangle((16, 16, VW - 17, VH - 17), 20, outline=(255, 214, 120), width=2)
+    d.rectangle((VW - 84, 6, VW - 50, VH - 6), fill=GOLD)                                     # cinta vertical
+    d.rectangle((VW - 84, 6, VW - 75, VH - 6), fill=(255, 226, 130))
+    sy = VH - 92                                                                                # talón perforado
+    for x in range(30, VW - 100, 22): d.ellipse((x, sy - 3, x + 6, sy + 3), fill=(120, 30, 8))
+    d.text((44, 40), label, font=font("monti-ExtraBold", 24), fill=(255, 236, 200))
+    d.text((44, sy + 26), f"CÓDIGO  {CFG['CODIGO']}", font=font("monti-ExtraBold", 28), fill=WHITE)
+    # moño en la esquina
+    bw = Image.new("RGBA", (200, 140), (0, 0, 0, 0)); bd = ImageDraw.Draw(bw)
+    for sgn in (-1, 1):
+        loop = Image.new("RGBA", (110, 50), (0, 0, 0, 0)); ld = ImageDraw.Draw(loop)
+        ld.ellipse((2, 2, 107, 47), fill=GOLD); ld.ellipse((38, 16, 88, 32), fill=(200, 145, 30))
+        loop = loop.rotate(-sgn * 32 + (180 if sgn < 0 else 0), expand=True, resample=Image.BICUBIC)
+        bw.alpha_composite(loop, (int(100 - (loop.width if sgn < 0 else 0) + sgn * 4), int(70 - loop.height + 18)))
+    bd.rounded_rectangle((84, 52, 116, 84), 8, fill=(230, 172, 46))
+    im.alpha_composite(_shade(bw, 1.15, 0.85), (VW - 67 - 100, -26))
+    return im
+
+def voucher(t, t0, count_t0=None, count_dur=1.0, label="EDICIÓN DICIEMBRE"):
+    """Tarjeta con el monto. Entra con un giro en Y (escala horizontal, expo-out) y la cruza un brillo."""
+    p = EXPO(prog(t, t0, t0 + 0.55))
+    if p <= 0: return None
+    im = voucher_base(label).copy(); d = ImageDraw.Draw(im)
+    v = count_value(t, count_t0 if count_t0 is not None else t0 + 0.25, count_dur)
+    d.text((44, 92), "HASTA", font=font("monti-ExtraBold", 30), fill=GOLD)
+    f = font("monti-Black", 108); s = money(v)
+    d.text((40, 120), s, font=f, fill=WHITE, stroke_width=0)
+    ph = prog(t, t0 + 0.7, t0 + 1.4)                              # brillo
+    if 0 < ph < 1:
+        g = Image.new("L", (VW, VH), 0); gd = ImageDraw.Draw(g); x = -200 + (VW + 400) * IO(ph)
+        gd.polygon([(x, 0), (x + 90, 0), (x - 40, VH), (x - 130, VH)], fill=120)
+        g = ImageChops.multiply(g.filter(ImageFilter.GaussianBlur(14)), im.getchannel("A"))
+        wl = Image.new("RGBA", (VW, VH), (255, 255, 255, 0)); wl.putalpha(g); im.alpha_composite(wl)
+    sx = max(0.02, p)
+    im = im.resize((max(2, int(VW * sx)), int(VH * (0.92 + 0.08 * p))), Image.BILINEAR)
+    sh, _ = soft_shadow(im, 22, 16, 0.45)
+    return sh
+
+
+# ------------------------------------------------------------------ etiqueta de precio en paralelogramo con borde neón
+def price_tag(t, t0, count_t0=None, count_dur=1.0, w=600, h=250, label="HASTA"):
+    p = EXPO(prog(t, t0, t0 + 0.5))
+    if p <= 0: return None
+    sk = 60; pad = 40
+    im = Image.new("RGBA", (w + pad * 2, h + pad * 2), (0, 0, 0, 0))
+    poly = [(pad + sk, pad), (pad + w, pad), (pad + w - sk, pad + h), (pad, pad + h)]
+    body = Image.new("RGBA", im.size, (0, 0, 0, 0)); bd = ImageDraw.Draw(body)
+    bd.polygon(poly, fill=(48, 10, 6, 215))
+    im.alpha_composite(body)
+    line = Image.new("RGBA", im.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(line)
+    ld.line(poly + [poly[0]], fill=GOLD + (255,), width=5, joint="curve")
+    glow = Image.new("RGBA", im.size, GOLD + (0,)); glow.putalpha(line.getchannel("A").filter(ImageFilter.GaussianBlur(10)).point(lambda v: min(255, v * 2.5)))
+    m = diag_mask(im.width, im.height, p, 0.5)              # el borde se "enciende" en diagonal
+    for L in (glow, line):
+        L.putalpha(ImageChops.multiply(L.getchannel("A"), m)); im.alpha_composite(L)
+    d = ImageDraw.Draw(im)
+    a = int(255 * prog(t, t0 + 0.15, t0 + 0.45))
+    d.text((pad + sk + 40, pad + 30), label, font=font("monti-ExtraBold", 30), fill=(255, 255, 255, a))
+    v = count_value(t, count_t0 if count_t0 is not None else t0 + 0.2, count_dur)
+    s = money(v); main, dec = (s.split(".", 1) + [""])[:2]
+    f1, f2 = font("monti-Black", 128), font("monti-Black", 64)
+    x = pad + sk + 26; y = pad + 66
+    d.text((x, y), main, font=f1, fill=(255, 255, 255, a))
+    x2 = x + f1.getlength(main) + 4
+    if dec: d.text((x2, y + 10), "." + dec, font=f2, fill=GOLD + (a,))
+    return im
+
+# ------------------------------------------------------------------ objetos flotando con profundidad
+@lru_cache(None)
+def ornament(r, color):
+    s = r * 2 + 40
+    im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    yy, xx = np.mgrid[0:s, 0:s].astype(np.float32); c = s / 2
+    d = np.sqrt((xx - c) ** 2 + (yy - c - 10) ** 2) / r
+    inside = (d <= 1).astype(np.float32)
+    spec = np.clip(1 - np.sqrt((xx - c + r * 0.35) ** 2 + (yy - c - 10 + r * 0.38) ** 2) / (r * 0.35), 0, 1) ** 2
+    shade = 0.55 + 0.6 * np.clip(1 - np.sqrt((xx - c + r * 0.3) ** 2 + (yy - c - 10 + r * 0.3) ** 2) / (r * 1.6), 0, 1)
+    rgb = np.array(color, np.float32)[None, None, :] * shade[..., None] + spec[..., None] * 255 * 0.9
+    arr = np.concatenate([np.clip(rgb, 0, 255), (inside * 255)[..., None]], -1).astype(np.uint8)
+    im = Image.fromarray(arr, "RGBA").filter(ImageFilter.GaussianBlur(0.6))
+    dd = ImageDraw.Draw(im); dd.rounded_rectangle((c - r * 0.22, c - 10 - r - 14, c + r * 0.22, c - 10 - r + 6), 4, fill=(200, 150, 50))
+    return im
+
+class Floaters:
+    """Esferas y regalos flotando en distintas profundidades (los cercanos desenfocados)."""
+    def __init__(self, items, seed=1):
+        # items: (x, y, tipo, tamaño, profundidad 0..1, color)
+        self.items = items; self.cache = {}
+
+    def _sprite(self, kind, size, depth, color):
+        key = (kind, size, depth, color)
+        if key not in self.cache:
+            im = ornament(size, color) if kind == "orn" else gift_body(int(size * 2), int(size * 1.6))
+            if kind == "gift":
+                lid = gift_lid(int(size * 2), int(size * 1.6)); comb = Image.new("RGBA", (max(im.width, lid.width), im.height + lid.height - 40), (0, 0, 0, 0))
+                comb.alpha_composite(lid, ((comb.width - lid.width) // 2, 0)); comb.alpha_composite(im, ((comb.width - im.width) // 2, lid.height - 40)); im = comb
+            blur = abs(depth - 0.5) * 16
+            if blur > 0.5: im = im.filter(ImageFilter.GaussianBlur(blur))
+            self.cache[key] = im
+        return self.cache[key]
+
+    def draw(self, cv, t, dx=0, layer="back"):
+        for i, (x, y, kind, size, depth, color) in enumerate(self.items):
+            if (layer == "back") != (depth < 0.5): continue
+            sp = self._sprite(kind, size, depth, color)
+            fy = math.sin(t * (0.8 + 0.2 * i) + i) * 14 * (0.5 + depth)
+            rot = math.sin(t * 0.6 + i * 1.7) * 8
+            a = EXPO(prog(t, -0.2 + 0.05 * i, 0.5 + 0.05 * i))
+            paste(cv, sp, x + dx * (0.4 + depth * 1.4), y + fy, a, 1.0, rot=rot)

@@ -7,7 +7,7 @@ import json, os, re, subprocess, sys, unicodedata
 from multiprocessing import Pool
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw
-import reel, concepts
+import reel, concepts, audio
 
 ROOT = reel.ROOT
 OUT, COV, SHEETS, REP = (os.path.join(ROOT, d) for d in ("out", "covers", "contact", "reports"))
@@ -24,7 +24,13 @@ def job(args):
     C = concepts.BY_ID[cid](v)
     name = C.VARIANTS[v]["file"]
     mp4 = os.path.join(OUT, name + ".mp4"); png = os.path.join(COV, name + ".png")
-    viol, vis = reel.render(C.frame, C.DUR, mp4, C.COVER_T, png)
+    silent = os.path.join(OUT, "_" + name + "_sinaudio.mp4"); wav = os.path.join(OUT, "_" + name + ".wav")
+    viol, vis = reel.render(C.frame, C.DUR, silent, C.COVER_T, png)
+    # ---- audio original: música sintetizada + efectos sincronizados, mezclado y unido como AAC
+    audio.write_wav(wav, audio.mix(C.MUSIC, C.DUR, C.sfx(), seed=int(cid) * 7 + (v == "B")))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", silent, "-i", wav, "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k",
+                    "-ar", "48000", "-shortest", "-movflags", "+faststart", mp4], check=True)
+    os.remove(silent); os.remove(wav)
     n = len(vis)
     def tail(k):   # segundos continuos al final en que el elemento está completamente visible
         c = 0
@@ -32,10 +38,12 @@ def job(args):
             if f[k]: c += 1
             else: break
         return c / reel.FPS
-    rep = dict(id=cid, variant=v, file=name + ".mp4", duration=C.DUR, bg=C.bg.name, transition=C.TRANS,
+    rep = dict(id=cid, variant=v, file=name + ".mp4", duration=C.DUR, bg=C.bg.name, transition=C.TRANS, music=C.MUSIC, elements=C.ELEMENTS,
                copy=list(dict.fromkeys(C.copy)), safe_zone_violations=viol[:10], n_violations=len(viol),
                cta_seconds_end=round(tail(0), 2), legal_seconds_end=round(tail(1), 2),
-               size_mb=round(os.path.getsize(mp4) / 1e6, 2))
+               size_mb=round(os.path.getsize(mp4) / 1e6, 2),
+               has_audio="audio" in subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", mp4],
+                                                   capture_output=True, text=True).stdout)
     json.dump(rep, open(os.path.join(REP, name + ".json"), "w"), ensure_ascii=False, indent=1)
     return rep
 
@@ -74,22 +82,24 @@ def main(ids):
     for r in reps:
         txt = norm(" | ".join(r["copy"]))
         bad = [w for w in FORBIDDEN if norm(w) in txt]
-        legal_ok = r["legal_seconds_end"] >= 3.0 and any(norm(reel.CFG["LEGAL"]) == norm(c) for c in r["copy"])
-        tyc_ok = any("aplican t&c" in norm(c) for c in r["copy"])
+        legal_ok = (not reel.CFG.get("LEGAL")) or (r["legal_seconds_end"] >= 3.0 and any(norm(reel.CFG["LEGAL"]) == norm(c) for c in r["copy"]))
+        tyc_ok = not any(("t&c" in norm(c)) or ("18+" in c) for c in r["copy"])      # pedido del cliente: sin T&C ni 18+ en video
         cta_ok = r["cta_seconds_end"] >= 2.5
         sz_ok = r["n_violations"] == 0; size_ok = r["size_mb"] < 30
         dur_ok = 6 <= r["duration"] <= (15 if r["id"] == "06" else 10)
-        ok = not bad and legal_ok and tyc_ok and cta_ok and sz_ok and size_ok and dur_ok
+        ok = not bad and legal_ok and tyc_ok and cta_ok and sz_ok and size_ok and dur_ok and r.get("has_audio")
         ok_all &= ok
         rows.append(f"| {r['file']} | {r['duration']:.0f} s | {r['size_mb']} MB | {'✔' if not bad else '✘ ' + ', '.join(bad)} | "
                     f"{'✔' if legal_ok else '✘'} ({r['legal_seconds_end']} s) | {'✔' if tyc_ok else '✘'} | {'✔' if cta_ok else '✘'} ({r['cta_seconds_end']} s) | "
-                    f"{'✔' if sz_ok else '✘ ' + str(r['n_violations'])} | ✔ | {'✔' if ok else '✘'} |")
+                    f"{'✔' if sz_ok else '✘ ' + str(r['n_violations'])} | {'✔' if r.get('has_audio') else '✘'} | ✔ | {'✔' if ok else '✘'} |")
     md = ["# Revisión de cumplimiento", "",
           "Verificación automática sobre cada render (texto real escrito en pantalla y fotogramas exportados).", "",
-          "| Archivo | Duración | Peso | Palabras prohibidas | 18+ / legal al final | Aplican T&C | CTA al final | Safe zones | Sin logo | OK |",
-          "|---|---|---|---|---|---|---|---|---|---|", *rows, "",
+          "| Archivo | Duración | Peso | Palabras prohibidas | Legal al final | Sin T&C ni 18+ en video | CTA al final | Safe zones | Audio | Sin logo | OK |",
+          "|---|---|---|---|---|---|---|---|---|---|---|", *rows, "",
           f"Palabras revisadas: {', '.join(FORBIDDEN)}.", "",
-          "Safe zones: todo texto, botón y pie legal entre el 14 % superior y el 35 % inferior (y 268–1248 px).",
+          "Safe zones (pauta Meta): todo texto, botón y pie legal entre el 14 % superior y el 35 % inferior (y 268–1248 px) y dentro de los márgenes laterales de 6 % (x 64–1016 px).",
+          "T&C y 18+: quitados de los videos por pedido del cliente (2026-12-08). Siguen en el texto del anuncio (copys.md). Riesgo: Meta o el regulador pueden pedir el aviso en el creativo.",
+          "Audio: música y efectos originales sintetizados por código (src/audio.py), sin material con derechos.",
           "Sin logo: no se usa ningún logo, nombre de marca ni URL; Keyla sale de recortes sin el micrófono con logo (video de la ruleta descartado).", ""]
     open(os.path.join(REP, f"cumplimiento_{tag}.md"), "w").write("\n".join(md))
     print("\n".join(rows)); print("TODO OK" if ok_all else "HAY OBSERVACIONES")
