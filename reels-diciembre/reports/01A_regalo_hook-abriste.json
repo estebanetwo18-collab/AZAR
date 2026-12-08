@@ -1,0 +1,25 @@
+{
+ "id": "01",
+ "variant": "A",
+ "file": "01A_regalo_hook-abriste.mp4",
+ "duration": 9.0,
+ "bg": "Bokeh de luces navideñas (cálido)",
+ "transition": "light leak al abrir la caja + push-in",
+ "copy": [
+  "¿YA ABRISTE",
+  "TU REGALO, MAE?",
+  "TU BONO DE",
+  "BIENVENIDA",
+  "HASTA",
+  "₡500.000",
+  "Aplican T&C",
+  "REGISTRATE",
+  "CÓDIGO: PURAVIDAA205",
+  "18+ · Jugá con responsabilidad · Aplican T&C"
+ ],
+ "safe_zone_violations": [],
+ "n_violations": 0,
+ "cta_seconds_end": 3.93,
+ "legal_seconds_end": 3.53,
+ "size_mb": 14.65
+}

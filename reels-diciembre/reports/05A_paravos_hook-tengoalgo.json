@@ -1,0 +1,115 @@
+{
+ "id": "05",
+ "variant": "A",
+ "file": "05A_paravos_hook-tengoalgo.mp4",
+ "duration": 8.0,
+ "bg": "Luz volumétrica naranja con polvo flotando",
+ "transition": "light leak cálido + push-in continuo",
+ "copy": [
+  "TENGO ALGO",
+  "PARA VOS",
+  "ESTA NAVIDAD",
+  "BONO DE BIENVENIDA · HASTA",
+  "₡500.000",
+  "Aplican T&C",
+  "REGISTRATE",
+  "CÓDIGO: PURAVIDAA205",
+  "18+ · Jugá con responsabilidad · Aplican T&C"
+ ],
+ "safe_zone_violations": [
+  [
+   4.67,
+   [
+    175,
+    1202,
+    1004,
+    1262
+   ]
+  ],
+  [
+   4.7,
+   [
+    175,
+    1199,
+    1004,
+    1259
+   ]
+  ],
+  [
+   4.73,
+   [
+    175,
+    1197,
+    1004,
+    1257
+   ]
+  ],
+  [
+   4.77,
+   [
+    175,
+    1196,
+    1004,
+    1256
+   ]
+  ],
+  [
+   4.8,
+   [
+    175,
+    1195,
+    1004,
+    1255
+   ]
+  ],
+  [
+   4.83,
+   [
+    175,
+    1195,
+    1004,
+    1255
+   ]
+  ],
+  [
+   4.87,
+   [
+    175,
+    1194,
+    1004,
+    1254
+   ]
+  ],
+  [
+   4.9,
+   [
+    175,
+    1194,
+    1004,
+    1254
+   ]
+  ],
+  [
+   4.93,
+   [
+    175,
+    1194,
+    1004,
+    1254
+   ]
+  ],
+  [
+   4.97,
+   [
+    175,
+    1194,
+    1004,
+    1254
+   ]
+  ]
+ ],
+ "n_violations": 100,
+ "cta_seconds_end": 3.43,
+ "legal_seconds_end": 3.03,
+ "size_mb": 13.06
+}

@@ -1,0 +1,23 @@
+{
+ "id": "05",
+ "variant": "B",
+ "file": "05B_paravos_hook-tetraje.mp4",
+ "duration": 8.0,
+ "bg": "Luz volumétrica naranja con polvo flotando",
+ "transition": "light leak cálido + push-in continuo",
+ "copy": [
+  "MAE, ESTA NAVIDAD",
+  "TE TRAJE ALGO",
+  "BONO DE BIENVENIDA · HASTA",
+  "₡500.000",
+  "Aplican T&C",
+  "REGISTRATE",
+  "CÓDIGO: PURAVIDAA205",
+  "18+ · Jugá con responsabilidad · Aplican T&C"
+ ],
+ "safe_zone_violations": [],
+ "n_violations": 0,
+ "cta_seconds_end": 3.43,
+ "legal_seconds_end": 3.03,
+ "size_mb": 13.19
+}

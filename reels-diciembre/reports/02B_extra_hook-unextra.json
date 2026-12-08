@@ -1,0 +1,23 @@
+{
+ "id": "02",
+ "variant": "B",
+ "file": "02B_extra_hook-unextra.mp4",
+ "duration": 9.0,
+ "bg": "Selva nocturna con luciérnagas y guirnaldas (foto de selva del material de la agencia + capas por código)",
+ "transition": "barrido diagonal naranja",
+ "copy": [
+  "¡UN EXTRA PARA",
+  "DICIEMBRE, MAE!",
+  "¡UN EXTRA DE",
+  "₡500.000!",
+  "Bono de bienvenida · Aplican T&C",
+  "REGISTRATE",
+  "CÓDIGO: PURAVIDAA205",
+  "18+ · Jugá con responsabilidad · Aplican T&C"
+ ],
+ "safe_zone_violations": [],
+ "n_violations": 0,
+ "cta_seconds_end": 3.93,
+ "legal_seconds_end": 3.53,
+ "size_mb": 14.69
+}
