@@ -4,9 +4,9 @@
  "file": "04B_gira_hook-guarde.mp4",
  "duration": 9.0,
  "bg": "Estudio negro con neón morado y naranja, piso reflectante",
- "transition": "la gift card sale de la tragamonedas + whip pan con motion blur",
+ "transition": "la gift card sale del regalo del medio + whip pan con motion blur",
  "music": "dembow",
- "elements": "tragamonedas, gift card que sale de la máquina, confeti",
+ "elements": "tres regalos que se sacuden, el del medio se abre, gift card, confeti",
  "copy": [
   "¿YA VISTE LO QUE",
   "TE GUARDÉ?",
@@ -25,6 +25,6 @@
  "n_violations": 0,
  "cta_seconds_end": 3.83,
  "legal_seconds_end": 0.0,
- "size_mb": 14.83,
+ "size_mb": 14.91,
  "has_audio": true
 }

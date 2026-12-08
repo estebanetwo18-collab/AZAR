@@ -10,7 +10,7 @@
  "copy": [
   "¿LISTO PARA",
   "LA FINAL, MAE?",
-  "CASINO Y DEPORTES",
+  "TODO EL ENTRETENIMIENTO",
   "EN UN SOLO LUGAR",
   "PACK DE",
   "BIENVENIDA",
@@ -19,9 +19,8 @@
   "EN TUS PRIMEROS DEPÓSITOS",
   "EN VIVO",
   "LOCAL   VS   VISITA",
-  "Local",
-  "Empate",
-  "Visita",
+  "0 - 0",
+  "1ER TIEMPO",
   "REGISTRATE",
   "CÓDIGO: PURAVIDAA205",
   ""
@@ -30,6 +29,6 @@
  "n_violations": 0,
  "cta_seconds_end": 3.8,
  "legal_seconds_end": 0.0,
- "size_mb": 14.88,
+ "size_mb": 14.81,
  "has_audio": true
 }
