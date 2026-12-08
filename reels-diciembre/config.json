@@ -1,0 +1,14 @@
+{
+  "BONO_MAX": 500000,
+  "MONEDA": "₡",
+  "CODIGO": "PURAVIDAA205",
+  "CTA": "REGISTRATE",
+  "LEGAL": "18+ · Jugá con responsabilidad · Aplican T&C",
+  "TYC_CORTO": "Aplican T&C",
+  "FINAL_FUTBOL": true,
+  "_notas": {
+    "fuente_oferta": "Monto y código tomados de los videos de referencia (Keyla_Anim_*_9x16) y aprobados por el cliente el 2026-12-07. No se pudo leer la landing: no está en el repo y azarlatino.com responde 403 desde el entorno de render.",
+    "FINAL_FUTBOL": "true = concepto 9 usa 'LA FINAL SE VIVE DISTINTO' (final del Apertura 16-20 dic, o 23-26 dic si hay gran final). false = versión genérica 'LA EMOCIÓN SE VIVE DISTINTO'.",
+    "como_cambiar": "Editá los valores y volvé a correr: python3 src/render.py <conceptos>"
+  }
+}
