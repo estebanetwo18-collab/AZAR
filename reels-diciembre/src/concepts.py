@@ -5,7 +5,7 @@ v3 (2026-12-08): titulares en Montserrat Black Italic (como el reel de referenci
 mezcla distinta de elementos por concepto: gift card, etiqueta neón, estelas de luz, confeti, vidrio, objetos flotando.
 
 Estructura común: 0-1.5 s hook (Keyla desde el primer frame) · 1.5-5 s oferta · CTA desde ~4.5 s
-· último tramo: CTA + código + "Jugá con responsabilidad" (>= 3 s).
+· último tramo: CTA + código (>= 3 s). Sin pie legal en pantalla (pedido del cliente); se configura en config.json → LEGAL.
 """
 import math
 from PIL import Image, ImageDraw, ImageFilter

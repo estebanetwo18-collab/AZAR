@@ -102,7 +102,7 @@ def main(ids):
           "|---|---|---|---|---|---|---|---|---|---|---|", *rows, "",
           f"Palabras revisadas: {', '.join(FORBIDDEN)}.", "",
           "Safe zones (pauta Meta): todo texto, botón y pie legal entre el 14 % superior y el 35 % inferior (y 268–1248 px) y dentro de los márgenes laterales de 6 % (x 64–1016 px).",
-          "T&C y 18+: quitados de los videos por pedido del cliente (2026-12-08). Siguen en el texto del anuncio (copys.md). Riesgo: Meta o el regulador pueden pedir el aviso en el creativo.",
+          "T&C, 18+ y \"Jugá con responsabilidad\": quitados de los videos por pedido del cliente (2026-12-08). Siguen en el texto del anuncio (copys.md). Riesgo: Meta o el regulador pueden pedir el aviso en el creativo.",
           "Audio: música y efectos originales sintetizados por código (src/audio.py), sin material con derechos.",
           "Sin logo: no se usa ningún logo, nombre de marca ni URL; Keyla sale de recortes sin el micrófono con logo (video de la ruleta descartado).", ""]
     open(os.path.join(REP, f"cumplimiento_{tag}.md"), "w").write("\n".join(md))

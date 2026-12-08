@@ -23,7 +23,7 @@ Necesita `ffmpeg`. Para rehacer los recortes de Keyla también hace falta `rembg
 
 ## Versión 3 (2026-12-08)
 - **Tipografía:** Montserrat Black Italic en mayúsculas, como el reel de referencia de Keyla. La primera línea va sobre una caja naranja ajustada y el resto en blanco con sombra oscura.
-- **Sin "18+" ni "Aplican T&C" en los videos** (pedido del cliente). El cierre queda así: REGISTRATE, CÓDIGO: PURAVIDAA205 y "Jugá con responsabilidad". Para quitar también esa línea, dejá `LEGAL` vacío en `config.json`.
+- **Sin "18+" ni "Aplican T&C" en los videos** (pedido del cliente). El cierre queda así: REGISTRATE y CÓDIGO: PURAVIDAA205. "Jugá con responsabilidad" también se quitó a pedido del cliente; para volver a mostrarlo, escribilo en `LEGAL` en `config.json`.
 - **Música y efectos de sonido** originales (ver `creditos-stock.md`).
 - **Elementos nuevos, con una mezcla distinta por concepto:**
 
