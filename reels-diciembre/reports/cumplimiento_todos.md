@@ -4,26 +4,26 @@ Verificación automática sobre cada render (texto real escrito en pantalla y fo
 
 | Archivo | Duración | Peso | Palabras prohibidas | Legal al final | Sin T&C ni 18+ en video | CTA al final | Safe zones | Audio | Sin logo | OK |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 01A_regalo_hook-abriste.mp4 | 9 s | 14.86 MB | ✔ | ✔ (3.53 s) | ✔ | ✔ (3.93 s) | ✔ | ✔ | ✔ | ✔ |
-| 01B_regalo_hook-sorpresa.mp4 | 9 s | 14.86 MB | ✔ | ✔ (3.53 s) | ✔ | ✔ (3.93 s) | ✔ | ✔ | ✔ | ✔ |
-| 02A_extra_hook-diciembre.mp4 | 9 s | 14.79 MB | ✔ | ✔ (3.53 s) | ✔ | ✔ (3.93 s) | ✔ | ✔ | ✔ | ✔ |
-| 02B_extra_hook-unextra.mp4 | 9 s | 14.79 MB | ✔ | ✔ (3.53 s) | ✔ | ✔ (3.93 s) | ✔ | ✔ | ✔ | ✔ |
-| 03A_cierre_hook-cerra.mp4 | 9 s | 14.89 MB | ✔ | ✔ (3.53 s) | ✔ | ✔ (3.93 s) | ✔ | ✔ | ✔ | ✔ |
-| 03B_cierre_hook-321.mp4 | 9 s | 14.76 MB | ✔ | ✔ (3.53 s) | ✔ | ✔ (3.93 s) | ✔ | ✔ | ✔ | ✔ |
-| 04A_gira_hook-descubri.mp4 | 9 s | 14.9 MB | ✔ | ✔ (3.43 s) | ✔ | ✔ (3.83 s) | ✔ | ✔ | ✔ | ✔ |
-| 04B_gira_hook-guarde.mp4 | 9 s | 14.92 MB | ✔ | ✔ (3.43 s) | ✔ | ✔ (3.83 s) | ✔ | ✔ | ✔ | ✔ |
-| 05A_paravos_hook-tengoalgo.mp4 | 8 s | 13.36 MB | ✔ | ✔ (3.03 s) | ✔ | ✔ (3.43 s) | ✔ | ✔ | ✔ | ✔ |
-| 05B_paravos_hook-tetraje.mp4 | 8 s | 13.22 MB | ✔ | ✔ (3.03 s) | ✔ | ✔ (3.43 s) | ✔ | ✔ | ✔ | ✔ |
+| 01A_regalo_hook-abriste.mp4 | 9 s | 14.89 MB | ✔ | ✔ (3.53 s) | ✔ | ✔ (3.93 s) | ✔ | ✔ | ✔ | ✔ |
+| 01B_regalo_hook-sorpresa.mp4 | 9 s | 14.78 MB | ✔ | ✔ (3.53 s) | ✔ | ✔ (3.93 s) | ✔ | ✔ | ✔ | ✔ |
+| 02A_extra_hook-diciembre.mp4 | 9 s | 14.91 MB | ✔ | ✔ (3.53 s) | ✔ | ✔ (3.93 s) | ✔ | ✔ | ✔ | ✔ |
+| 02B_extra_hook-unextra.mp4 | 9 s | 14.85 MB | ✔ | ✔ (3.53 s) | ✔ | ✔ (3.93 s) | ✔ | ✔ | ✔ | ✔ |
+| 03A_cierre_hook-cerra.mp4 | 9 s | 14.91 MB | ✔ | ✔ (3.53 s) | ✔ | ✔ (3.93 s) | ✔ | ✔ | ✔ | ✔ |
+| 03B_cierre_hook-321.mp4 | 9 s | 14.91 MB | ✔ | ✔ (3.53 s) | ✔ | ✔ (3.93 s) | ✔ | ✔ | ✔ | ✔ |
+| 04A_gira_hook-descubri.mp4 | 9 s | 14.82 MB | ✔ | ✔ (3.43 s) | ✔ | ✔ (3.83 s) | ✔ | ✔ | ✔ | ✔ |
+| 04B_gira_hook-guarde.mp4 | 9 s | 14.83 MB | ✔ | ✔ (3.43 s) | ✔ | ✔ (3.83 s) | ✔ | ✔ | ✔ | ✔ |
+| 05A_paravos_hook-tengoalgo.mp4 | 8 s | 13.38 MB | ✔ | ✔ (3.03 s) | ✔ | ✔ (3.43 s) | ✔ | ✔ | ✔ | ✔ |
+| 05B_paravos_hook-tetraje.mp4 | 8 s | 13.41 MB | ✔ | ✔ (3.03 s) | ✔ | ✔ (3.43 s) | ✔ | ✔ | ✔ | ✔ |
 | 06A_pasos_hook-3pasos.mp4 | 15 s | 24.07 MB | ✔ | ✔ (3.07 s) | ✔ | ✔ (3.5 s) | ✔ | ✔ | ✔ | ✔ |
-| 06B_pasos_hook-rapido.mp4 | 15 s | 24.06 MB | ✔ | ✔ (3.07 s) | ✔ | ✔ (3.5 s) | ✔ | ✔ | ✔ | ✔ |
-| 07A_razones_hook-3razones.mp4 | 10 s | 16.48 MB | ✔ | ✔ (3.43 s) | ✔ | ✔ (3.83 s) | ✔ | ✔ | ✔ | ✔ |
-| 07B_razones_hook-tedoy.mp4 | 10 s | 16.4 MB | ✔ | ✔ (3.43 s) | ✔ | ✔ (3.83 s) | ✔ | ✔ | ✔ | ✔ |
-| 08A_puravida_hook-teguarde.mp4 | 8 s | 13.41 MB | ✔ | ✔ (3.03 s) | ✔ | ✔ (3.43 s) | ✔ | ✔ | ✔ | ✔ |
-| 08B_puravida_hook-tuanis.mp4 | 8 s | 13.42 MB | ✔ | ✔ (3.03 s) | ✔ | ✔ (3.43 s) | ✔ | ✔ | ✔ | ✔ |
-| 09A_final_hook-final.mp4 | 9 s | 14.83 MB | ✔ | ✔ (3.37 s) | ✔ | ✔ (3.8 s) | ✔ | ✔ | ✔ | ✔ |
-| 09B_final_hook-listo.mp4 | 9 s | 14.82 MB | ✔ | ✔ (3.37 s) | ✔ | ✔ (3.8 s) | ✔ | ✔ | ✔ | ✔ |
-| 10A_deuna_hook-deuna.mp4 | 8 s | 14.01 MB | ✔ | ✔ (3.33 s) | ✔ | ✔ (3.73 s) | ✔ | ✔ | ✔ | ✔ |
-| 10B_deuna_hook-queesperas.mp4 | 8 s | 14.03 MB | ✔ | ✔ (3.33 s) | ✔ | ✔ (3.73 s) | ✔ | ✔ | ✔ | ✔ |
+| 06B_pasos_hook-rapido.mp4 | 15 s | 24.08 MB | ✔ | ✔ (3.07 s) | ✔ | ✔ (3.5 s) | ✔ | ✔ | ✔ | ✔ |
+| 07A_razones_hook-3razones.mp4 | 10 s | 16.25 MB | ✔ | ✔ (3.43 s) | ✔ | ✔ (3.83 s) | ✔ | ✔ | ✔ | ✔ |
+| 07B_razones_hook-tedoy.mp4 | 10 s | 16.32 MB | ✔ | ✔ (3.43 s) | ✔ | ✔ (3.83 s) | ✔ | ✔ | ✔ | ✔ |
+| 08A_puravida_hook-teguarde.mp4 | 8 s | 13.4 MB | ✔ | ✔ (3.03 s) | ✔ | ✔ (3.43 s) | ✔ | ✔ | ✔ | ✔ |
+| 08B_puravida_hook-tuanis.mp4 | 8 s | 13.25 MB | ✔ | ✔ (3.03 s) | ✔ | ✔ (3.43 s) | ✔ | ✔ | ✔ | ✔ |
+| 09A_final_hook-final.mp4 | 9 s | 14.89 MB | ✔ | ✔ (3.37 s) | ✔ | ✔ (3.8 s) | ✔ | ✔ | ✔ | ✔ |
+| 09B_final_hook-listo.mp4 | 9 s | 14.94 MB | ✔ | ✔ (3.37 s) | ✔ | ✔ (3.8 s) | ✔ | ✔ | ✔ | ✔ |
+| 10A_deuna_hook-deuna.mp4 | 8 s | 13.99 MB | ✔ | ✔ (3.33 s) | ✔ | ✔ (3.73 s) | ✔ | ✔ | ✔ | ✔ |
+| 10B_deuna_hook-queesperas.mp4 | 8 s | 14.02 MB | ✔ | ✔ (3.33 s) | ✔ | ✔ (3.73 s) | ✔ | ✔ | ✔ | ✔ |
 
 Palabras revisadas: ganancia segura, garantiz, dinero facil, hacete rico, hazte rico, multiplica, gratis, aguinaldo, deuda, pagar cuentas, pagá tus, paga tus, santa, duende, papa noel, gana , gana!, ganá, ganar, premio, seguro que, sin riesgo, facil plata, plata facil, 100%.
 
