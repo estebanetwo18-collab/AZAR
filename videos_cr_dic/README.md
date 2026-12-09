@@ -1,4 +1,4 @@
-# Videos animados de Keyla 3D · Costa Rica · diciembre 2026
+# Videos animados de Keyla · Costa Rica · diciembre 2026
 
 Diez tutoriales cortos (15–30 s) para Meta Ads con objetivo **Registros completados**. Cada uno sale en 9:16 (1080×1920) y en 1:1 (1080×1080).
 
@@ -8,9 +8,9 @@ Diez tutoriales cortos (15–30 s) para Meta Ads con objetivo **Registros comple
 
 ## Cómo se hicieron
 
-- **Keyla en 3D low-poly**, con su permiso. La genera `src/keyla3d.py` sobre un motor 3D propio (`src/r3d.py`):
-  - mallas facetadas, perspectiva y luz principal, de relleno y de contorno;
-  - la boca se mueve con la voz, parpadea y gira levemente la cabeza.
+- **Keyla ilustrada** en estilo low-poly facetado, con su permiso (`src/char.py`). La boca se mueve con la voz, parpadea, tiene gestos y caras exageradas para los chistes.
+- **Tono cómico para ads:** cada video tiene un remate en el gancho y gags durante los pasos (`src/anim.py`): ojos gigantes, gota de sudor, estrellitas, carteles tipo cómic, líneas de velocidad y efectos de sonido como boing, ba-dum-tss y scratch. Siempre cierra con “Registrate”, sin pedir comentarios ni etiquetas (Meta los penaliza como engagement bait).
+- Hay un motor 3D experimental en `src/keyla3d.py` y `src/r3d.py`, que quedó sin usar porque se prefirió la versión ilustrada.
 - **Voz en off sintética:** femenina, con Piper y el modelo `es_MX-claude-high` (licencia Apache-2.0). **No es la voz de Keyla.**
 - **Música y efectos:** originales, sintetizados con `reels-diciembre/src/audio.py`. La música baja automáticamente cuando habla la voz y el audio se normaliza a -14 LUFS.
 - **Subtítulos:** grandes, en voseo tico, en píldora oscura arriba, con las palabras clave en amarillo. El texto sale de la misma voz en off y queda sincronizado con la duración real de cada frase.

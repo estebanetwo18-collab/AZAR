@@ -294,6 +294,7 @@ def draw_gags(cv, ctx):
                 size -= 4; im = burst_img(g[2], size, WHITE if len(g) < 4 else g[3][0], ORANGE if len(g) < 4 else g[3][1])
             dx, dy = (0.3, 0.24) if ctx["b"].shot == "close" else (0.5, 0.22)
             bx = fmt.X(dx) if len(g) < 5 else fmt.X(g[4][0]); by = fmt.Y(dy) if len(g) < 5 else fmt.Y(g[4][1])
+            half = im.width * 0.56; bx = min(max(bx, fmt.sx + half), fmt.sx + fmt.sw - half)
             paste(cv, im, bx, by, p * (1 - out), sc * (1 + 0.03 * math.sin(lt * 20)), -6 + 3 * math.sin(lt * 7), text=True)
         elif kind == "sweat" and 0 <= lt < 1.6:
             q = prog(lt, 0, 1.6); lay = lay or Image.new("RGBA", cv.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)

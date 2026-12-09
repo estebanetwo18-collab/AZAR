@@ -8,9 +8,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INFO = {
  "CR_V01_reto": ("¿Te registrás en menos de un minuto?", "Reto con cronómetro (marcado “acelerado”), 3 pasos en el celular, cierre con “Registrate”.",
                  "bajo", "No hay premios ni montos; el único número es el tiempo del reto. Validar que el registro real se pueda hacer en menos de 1 minuto."),
- "CR_V02_sillon": ("¿Registrarte sin levantarte del sillón?", "Keyla sentada en un sillón 3D, 3 pasos en el celular, etiquetas “sin levantarte” y “desde el cel”.",
+ "CR_V02_sillon": ("¿Registrarte sin levantarte del sillón?", "Keyla sentada en un sillón ilustrado, 3 pasos en el celular, etiquetas “sin levantarte” y “desde el cel”.",
                    "bajo", "Tono casual de tutorial, sin hablar de dinero ni de juegos. Validar los campos que nombra: nombre, correo y teléfono."),
- "CR_V03_pasoapaso": ("¿No sabés dónde tocar para registrarte?", "4 pantallas numeradas del registro, tarjeta de resumen y cierre con “Registrate”.",
+ "CR_V03_pasoapaso": ("¿No sabés dónde tocar para registrarte?", "4 pantallas numeradas del registro con chistes en cada paso y cierre con “Registrate”.",
                       "bajo", "Es puro tutorial. La maqueta del celular es genérica y tiene que coincidir con el flujo real."),
  "CR_V04_tips": ("¿Vas a registrarte? Esperá: mirá estos tres tips.", "Tarjeta de vidrio con 3 tips numerados que aparecen uno por uno.",
                  "bajo", "Consejos prácticos sin promesas. En el histórico, “Tips” tuvo la mejor retención (39 %)."),
@@ -20,11 +20,11 @@ INFO = {
                    "medio", "Muestra deportes (solo marcadores, sin cuotas ni montos). Meta asocia el tema a la categoría, así que hay que revisarlo con cuidado."),
  "CR_V07_mitos": ("¿Te creés estos mitos del registro?", "3 tarjetas “Mito / Realidad”.",
                   "bajo", "Es informativo y sin promesas. Validar que el registro se pueda hacer desde el celular y solo con datos básicos."),
- "CR_V08_finde": ("¿Ya tenés plan para el finde?", "Tele 3D con partido y marcador, ambiente de barra y pantalla “En vivo”.",
+ "CR_V08_finde": ("¿Ya tenés plan para el finde?", "Tele ilustrada con partido y marcador, ambiente de barra y pantalla “En vivo”.",
                   "medio", "Tema de partidos y fin de semana: cuidar que la segmentación cumpla la política de Meta. No menciona apuestas."),
  "CR_V09_storytime": ("Storytime: la primera vez que entré…", "Globo de pensamiento y el registro contado en primera persona (datos, verificación, listo).",
                       "bajo", "Es un relato personal, sin resultados ni promesas. “Más rápido que hacer un café” es una comparación coloquial."),
- "CR_V10_perezoso": ("¿Pensás que registrarte es mucho esfuerzo?", "Perezoso 3D colgado de una rama que se registra con el celular, más Keyla explicando.",
+ "CR_V10_perezoso": ("¿Pensás que registrarte es mucho esfuerzo?", "Perezoso ilustrado colgado de una rama que se registra con el celular, más Keyla explicando.",
                      "bajo", "Humor suave con fauna tica, sin palabras sensibles."),
 }
 
@@ -49,16 +49,17 @@ def main():
     for f in sorted(glob.glob(os.path.join(ROOT, "out", "CR_*.json"))):
         r = json.load(open(f)); reps.setdefault(r["video"], []).append(r)
     out = ["# Resumen y checklist · videos animados de Keyla · Costa Rica, diciembre 2026", "",
-           "Todos son animación 3D: Keyla en estilo low-poly (con su permiso), voz femenina sintética "
+           "Todos son animación: Keyla ilustrada en estilo low-poly facetado (con su permiso), en tono cómico, voz femenina sintética "
            "(Piper es_MX, licencia Apache-2.0; **no es la voz de Keyla**), música y efectos originales sintetizados. "
            "No usan clips filmados ni material de terceros.", "",
            "| Video | Hook (primeros 2 s) | Duración | Clips / material usado | Riesgo de rechazo | Por qué |", "|---|---|---|---|---|---|"]
     checks = []
     for name, rs in reps.items():
-        hook, mat, risk, why = INFO.get(name, ("", "", "", ""))
+        _, mat, risk, why = INFO.get(name, ("", "", "", ""))
+        hook = rs[0]["vo"][0]
         files = [f"{name}_{r['fmt']}.mp4" for r in rs]
         d = max(dur(os.path.join(ROOT, f)) for f in files if os.path.exists(os.path.join(ROOT, f))) if files else 0
-        out.append(f"| {name} | {hook} | {d:.1f} s | Animación 3D, sin clips filmados: {mat} | {risk} | {why} |")
+        out.append(f"| {name} | {hook} | {d:.1f} s | Animación, sin clips filmados: {mat} | {risk} | {why} |")
         # verificaciones automáticas
         texts = set(); vo = rs[0]["vo"]
         for r in rs: texts |= set(r["text"])
