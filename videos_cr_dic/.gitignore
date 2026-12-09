@@ -1,0 +1,5 @@
+out/
+assets/tts/*.onnx
+*.sinaudio.mp4
+*.mp4.wav
+src/__pycache__/
