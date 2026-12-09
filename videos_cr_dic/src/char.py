@@ -63,6 +63,8 @@ class Pose:
         self.sit = False
         self.lean = 0.0           # inclinación del torso (grados)
         self.bounce = 0.0         # rebote vertical (u)
+        self.eyes = 1.0           # tamaño de ojos (sorpresa cómica)
+        self.squash = 1.0         # estirar (>1) / aplastar (<1) todo el cuerpo
         self.__dict__.update(k)
 
 def _limb(d, x0, y0, ang_sh, ang_el, l1, l2, w1, w2, color, sleeve=None):
@@ -161,8 +163,8 @@ def draw_keyla(img, ox, oy, scale, P, phone_screen=None):
     for sx in (-1, 1):
         ex, ey = sx * 52 + P.look * 6, -20
         if open_ > 0.12:
-            d.ellipse(TP_rect(H, ex, ey, 30, 24 * open_), fill=(252, 250, 246))
-            ir = 19; d.ellipse(TP_rect(H, ex + P.look * 5, ey + 2, ir, ir * min(1, open_ * 1.2)), fill=EYE)
+            E = P.eyes; d.ellipse(TP_rect(H, ex, ey, 30 * E, 24 * E * open_), fill=(252, 250, 246))
+            ir = 19 * (1 + (E - 1) * 0.3); d.ellipse(TP_rect(H, ex + P.look * 5, ey + 2, ir, ir * min(1, open_ * 1.2)), fill=EYE)
             d.ellipse(TP_rect(H, ex + P.look * 5 - 7, ey - 6, 6, 6 * open_), fill=(255, 255, 255))
         # delineado superior con "colita" hacia afuera
         io, oo = ex - sx * 32, ex + sx * 32
@@ -204,8 +206,9 @@ def draw_keyla(img, ox, oy, scale, P, phone_screen=None):
         else:
             _hand(d, x, y, ang, kind, side, s)
 
-    out = lay.resize((bw // SS, bh // SS), Image.LANCZOS)
-    img.alpha_composite(out, (int(ox - out.width / 2), int(oy - out.height + 40 * scale)))
+    sy = P.squash; sxx = 1 / math.sqrt(sy)
+    out = lay.resize((max(1, int(bw / SS * sxx)), max(1, int(bh / SS * sy))), Image.LANCZOS)
+    img.alpha_composite(out, (int(ox - out.width / 2), int(oy - out.height + 40 * scale * sy)))
 
 def TP_rect(H, x, y, rx, ry):
     a = H(x - rx, y - ry); b = H(x + rx, y + ry)

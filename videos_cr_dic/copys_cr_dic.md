@@ -8,7 +8,7 @@ Límites: texto principal ≤ 125 caracteres · título ≤ 40 · descripción �
 
 ### V1 directa
 
-- **Texto principal** (105/125): ¿Te registrás en menos de un minuto? Keyla lo hizo con cronómetro. Probalo vos y contanos cuánto duraste.
+- **Texto principal** (92/125): ¿Te registrás en menos de un minuto? Keyla lo hizo con cronómetro. ¿Sos más rápido? Probalo.
 - **Título** (28/40): Reto: registrate en 1 minuto
 - **Descripción** (21/30): Rápido y desde el cel
 

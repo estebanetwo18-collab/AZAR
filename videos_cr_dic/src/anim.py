@@ -16,13 +16,36 @@ from motion import paste, shadow, rrect, text_img, wrap, log, pill, pop_in, phon
 from reel import EXPO, IO, prog, clamp, font, ORANGE, WHITE
 import audio
 import char
-import keyla3d
-char.draw_keyla = keyla3d.draw_keyla          # Keyla en 3D low-poly
 
 ROOT = M.ROOT
 TTS_MODEL = os.path.join(ROOT, "assets", "tts", "es_MX-claude-high.onnx")
 VO_CACHE = os.path.join(ROOT, "out", "_vo")
 YELLOW = (255, 214, 64); DARK = (22, 18, 34); FPS = M.FPS
+
+# ------------------------------------------------------------------ efectos cómicos (sintetizados)
+def _boing(g=1.0):
+    t = audio._t(0.55); f = (320 * np.exp(-t / 0.35) + 120) * (1 + 0.12 * np.sin(2 * np.pi * 16 * t))
+    return np.sin(2 * np.pi * np.cumsum(f) / audio.SR) * audio.env(len(t), 0.002, 0.25) * 0.55 * g
+def _slide(g=1.0, up=True):
+    t = audio._t(0.5); p = t / 0.5; f = 380 + 1100 * (p if up else 1 - p) ** 1.3
+    return np.sin(2 * np.pi * np.cumsum(f * (1 + 0.01 * np.sin(2 * np.pi * 6 * t))) / audio.SR) * np.sin(np.pi * p) ** 0.6 * 0.35 * g
+def _scratch(g=1.0):
+    out = np.zeros(int(0.36 * audio.SR))
+    for k, (a0, d) in enumerate(((0.0, 0.14), (0.17, 0.16))):
+        n = int(d * audio.SR); t = np.arange(n) / audio.SR
+        x = audio.bp(audio.noise(d), 600, 4000) * np.sin(np.pi * t / d)
+        x = x * (0.6 + 0.4 * np.sin(2 * np.pi * (25 if k else 40) * t))
+        i = int(a0 * audio.SR); out[i:i + n] += x[: len(out) - i]
+    return out * 0.7 * g
+def _tom(f0):
+    t = audio._t(0.25); f = f0 * (1 + 0.6 * np.exp(-t / 0.02))
+    return np.sin(2 * np.pi * np.cumsum(f) / audio.SR) * audio.env(len(t), 0.001, 0.12)
+def _rimshot(g=1.0):
+    out = np.zeros(int(1.3 * audio.SR))
+    for t0, x in ((0.0, _tom(210)), (0.16, _tom(150)), (0.34, audio.hp(audio.noise(0.9), 5000) * audio.env(int(0.9 * audio.SR), 0.002, 0.35) * 0.6)):
+        i = int(t0 * audio.SR); out[i:i + len(x)] += x[: len(out) - i]
+    return out * 0.6 * g
+audio.FX.update(boing=_boing, slide=_slide, slidedown=lambda g=1.0: _slide(g, False), scratch=_scratch, rimshot=_rimshot)
 
 # ------------------------------------------------------------------ voz en off
 def clean(s): return s.replace("*", "")
@@ -46,8 +69,9 @@ def tts(text, length_scale=0.95):
     return x / (np.abs(x).max() + 1e-9) * 0.9
 
 class Beat:
-    def __init__(self, vo, shot="close", pose=None, gap=0.22, draw=None, sfx=(), caption=None, hold=0.0):
+    def __init__(self, vo, shot="close", pose=None, gap=0.22, draw=None, sfx=(), caption=None, hold=0.0, gags=()):
         self.vo, self.shot, self.pose, self.gap, self.draw, self.sfx_ = vo, shot, pose or {}, gap, draw, sfx
+        self.gags = gags          # [(t relativo, tipo, texto/arg)] → chistes visuales con su sonido
         self.caption = caption; self.hold = hold
 
 class Video:
@@ -58,6 +82,9 @@ class Video:
         t = lead; self.vo = []
         for b in beats:
             x = tts(clean(b.vo)); b.t0 = t; b.dur = len(x) / audio.SR; b.t1 = t + b.dur
+            b.gags = [((b.dur + 0.02) if g[0] == "END" else g[0],) + tuple(g[1:]) for g in b.gags]
+            for g in b.gags:
+                if g[0] >= b.dur - 0.05: b.hold = max(b.hold, {"rimshot": 0.9, "sweat": 0.6, "scratch": 0.35}.get(g[1], 0.3))
             self.vo.append((t, x)); t = b.t1 + b.gap + b.hold
             b.end = t
         beats[-1].end = t + tail
@@ -87,6 +114,9 @@ class Video:
         for i, b in enumerate(self.beats):
             if i and b.shot != self.beats[i - 1].shot: ev.append((b.t0 - 0.12, "swish", 0.5))
             for e in b.sfx_: ev.append((b.t0 + e[0],) + tuple(e[1:]))
+            for g in b.gags:
+                s = GAG_SFX.get(g[1])
+                if s: ev.append((b.t0 + g[0], s[0], s[1]))
         return ev
 
     def frame(self, t, fmt):
@@ -97,11 +127,13 @@ class Video:
         # entrada de cada plano: pequeño zoom de cámara
         k = EXPO(prog(t, b.t0 - 0.15, b.t0 + 0.35)) if b is not self.beats[0] else EXPO(prog(t, 0, 0.4))
         ctx = dict(t=t, lt=lt, b=b, fmt=fmt, mouth=m, k=k, video=self)
+        gz, gs = gag_pose(ctx)
         SHOTS[b.shot](cv, ctx)
         if b.draw: b.draw(cv, ctx)
+        draw_gags(cv, ctx)
         draw_caption(cv, self.captions, t, fmt)
-        z = 1.0 + 0.035 * (1 - k)
-        return M.finish(cv, z, 0, t)
+        z = 1.0 + 0.035 * (1 - k) + gz
+        return M.finish(cv, z, gs, t)
 
 # ------------------------------------------------------------------ subtítulos (píldoras oscuras arriba, palabra clave en amarillo)
 def chunk_caption(s, t0, t1, maxw=3):
@@ -195,7 +227,104 @@ def floor_shadow(cv, x, y, w):
 # ------------------------------------------------------------------ Keyla en cada plano
 def pose_for(ctx, extra=None):
     b = ctx["b"]; base = dict(b.pose); base.update(extra or {})
-    return char.auto_pose(ctx["t"], ctx["mouth"], base, seed=hash(b.vo) % 7)
+    P = char.auto_pose(ctx["t"], ctx["mouth"], base, seed=hash(b.vo) % 7)
+    for k, v in ctx.get("gpose", {}).items(): setattr(P, k, v)
+    return P
+
+# ------------------------------------------------------------------ gags cómicos
+GAG_SFX = {"shock": ("boom", 0.5), "boing": ("boing", 0.8), "burst": ("pop", 0.8), "sweat": ("slidedown", 0.7),
+           "stars": ("sparkle", 0.6), "speed": ("whip", 0.8), "scratch": ("scratch", 0.8), "rimshot": ("rimshot", 0.8),
+           "slide": ("slide", 0.7), "hearts": ("sparkle", 0.5)}
+
+def _act(ctx, kind, dur):
+    for g in ctx["b"].gags:
+        if g[1] == kind and 0 <= ctx["lt"] - g[0] < dur: return (ctx["lt"] - g[0]) / dur, g
+    return None, None
+
+def gag_pose(ctx):
+    """Modifica la pose de Keyla (ojos gigantes, boca abierta, rebote) y devuelve (zoom extra, temblor)."""
+    gp = {}; z = 0.0; sh = 0.0
+    p, _ = _act(ctx, "shock", 1.0)
+    if p is not None:
+        e = math.sin(math.pi * min(1, p * 1.6)) if p < 0.62 else max(0, 1 - (p - 0.62) / 0.38)
+        gp.update(eyes=1 + 0.6 * e, brow=1.4 * e, mouth=max(ctx["mouth"], 0.9 * e), squash=1 + 0.08 * e)
+        z += 0.10 * math.sin(math.pi * min(1, p * 3)) if p < 0.33 else 0.10 * max(0, 1 - (p - 0.33) * 1.5)
+        sh += 10 * max(0, 1 - p * 2.5)
+    p, _ = _act(ctx, "boing", 0.9)
+    if p is not None: gp["squash"] = 1 + 0.16 * math.sin(p * 18) * (1 - p)
+    p, _ = _act(ctx, "speed", 0.7)
+    if p is not None: z += 0.05 * math.sin(math.pi * p)
+    p, _ = _act(ctx, "rimshot", 1.2)
+    if p is not None: gp.update(eyes=1.15, mouth=max(ctx["mouth"], 0.5)); z += 0.04 * math.sin(math.pi * min(1, p * 2))
+    ctx["gpose"] = gp
+    return z, sh
+
+def head_xy(ctx):
+    fmt = ctx["fmt"]; x, y, s = layout(fmt, ctx["b"].shot)
+    up = 640 if ctx["b"].pose.get("sit") else 790
+    return x, y - up * s, s
+
+@lru_cache(None)
+def burst_img(text, size, color, bg):
+    """Estallido de cómic con texto (estrella de picos irregular)."""
+    t = text_img(text.upper(), "monti-Black", size, color, max(3, size // 12), DARK)
+    w, h = int(t.width * 1.55), int(t.height * 2.3)
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    R = random.Random(len(text)); pts = []
+    for i in range(22):
+        ang = 2 * math.pi * i / 22; r = 1.0 if i % 2 == 0 else 0.74 + 0.08 * R.random()
+        pts.append((w / 2 + math.cos(ang) * w / 2 * r * 0.98, h / 2 + math.sin(ang) * h / 2 * r * 0.98))
+    d.polygon(pts, fill=DARK); 
+    pts2 = [(w / 2 + (px - w / 2) * 0.9, h / 2 + (py - h / 2) * 0.86) for px, py in pts]
+    d.polygon(pts2, fill=bg)
+    im.alpha_composite(t, ((w - t.width) // 2, (h - t.height) // 2))
+    log(text)
+    return shadow(im, 12, (0, 8), 0.3)
+
+def draw_gags(cv, ctx):
+    fmt, t = ctx["fmt"], ctx["t"]; hx, hy, s = head_xy(ctx)
+    lay = None
+    for g in ctx["b"].gags:
+        lt = ctx["lt"] - g[0]; kind = g[1]
+        if kind == "burst" and 0 <= lt < 1.6:
+            p, sc = pop_in(t, ctx["b"].t0 + g[0], 0.35); out = IO(prog(lt, 1.35, 1.6))
+            size = 64 if fmt.tall else 52
+            im = burst_img(g[2], size, WHITE if len(g) < 4 else g[3][0], ORANGE if len(g) < 4 else g[3][1])
+            dx, dy = (0.3, 0.24) if ctx["b"].shot == "close" else (0.5, 0.22)
+            bx = fmt.X(dx) if len(g) < 5 else fmt.X(g[4][0]); by = fmt.Y(dy) if len(g) < 5 else fmt.Y(g[4][1])
+            paste(cv, im, bx, by, p * (1 - out), sc * (1 + 0.03 * math.sin(lt * 20)), -6 + 3 * math.sin(lt * 7), text=True)
+        elif kind == "sweat" and 0 <= lt < 1.6:
+            q = prog(lt, 0, 1.6); lay = lay or Image.new("RGBA", cv.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+            x = hx + 120 * s; y = hy - 110 * s + 90 * s * q * q; r = 24 * s; a = int(255 * (1 - IO(prog(lt, 1.2, 1.6))))
+            d.polygon([(x, y - r * 2.2), (x - r, y), (x + r, y)], fill=(130, 200, 255, a)); d.ellipse((x - r, y - r, x + r, y + r), fill=(130, 200, 255, a))
+            d.ellipse((x - r * 0.45, y - r * 0.5, x - r * 0.05, y - r * 0.05), fill=(255, 255, 255, a))
+        elif kind in ("stars", "hearts") and 0 <= lt < 1.4:
+            lay = lay or Image.new("RGBA", cv.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+            a = int(255 * (1 - IO(prog(lt, 1.0, 1.4))))
+            for i in range(5):
+                ang = lt * 2.6 + i * 2 * math.pi / 5; x = hx + math.cos(ang) * 170 * s; y = hy - 150 * s + math.sin(ang) * 44 * s
+                r = (20 + 6 * math.sin(lt * 9 + i)) * s
+                if kind == "stars":
+                    pts = [(x + math.cos(k * math.pi / 5 - math.pi / 2) * (r if k % 2 == 0 else r * 0.45), y + math.sin(k * math.pi / 5 - math.pi / 2) * (r if k % 2 == 0 else r * 0.45)) for k in range(10)]
+                    d.polygon(pts, fill=YELLOW + (a,))
+                else:
+                    d.ellipse((x - r, y - r, x, y), fill=(255, 80, 110, a)); d.ellipse((x - 2, y - r, x + r - 2, y), fill=(255, 80, 110, a))
+                    d.polygon([(x - r, y - r / 2), (x + r - 2, y - r / 2), (x, y + r * 0.7)], fill=(255, 80, 110, a))
+        elif kind == "speed" and 0 <= lt < 0.7:
+            lay = lay or Image.new("RGBA", cv.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+            a = int(170 * math.sin(math.pi * lt / 0.7)); R = random.Random(int(lt * 30))
+            cx, cy = fmt.W / 2, fmt.H / 2
+            for i in range(28):
+                ang = R.uniform(0, 2 * math.pi); r0 = R.uniform(0.45, 0.6) * fmt.W; r1 = r0 + R.uniform(0.25, 0.5) * fmt.W
+                d.line((cx + math.cos(ang) * r0, cy + math.sin(ang) * r0, cx + math.cos(ang) * r1, cy + math.sin(ang) * r1), fill=(255, 255, 255, a), width=R.randint(3, 8))
+        elif kind == "shock" and 0 <= lt < 0.9:
+            lay = lay or Image.new("RGBA", cv.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+            a = int(255 * (1 - prog(lt, 0.5, 0.9)))
+            for i, ang in enumerate((-2.2, -1.57, -0.94)):                       # líneas de sorpresa sobre la cabeza
+                x0 = hx + math.cos(ang) * 170 * s; y0 = hy - 40 * s + math.sin(ang) * 190 * s
+                x1 = hx + math.cos(ang) * 230 * s; y1 = hy - 40 * s + math.sin(ang) * 260 * s
+                d.line((x0, y0, x1, y1), fill=(30, 20, 16, a), width=max(3, int(10 * s)))
+    if lay is not None: cv.alpha_composite(lay)
 
 def layout(fmt, shot):
     """(x pies, y pies, escala) de Keyla por plano y formato."""
@@ -209,8 +338,7 @@ def draw_keyla(cv, ctx, shot=None, extra=None, dx=0):
     fmt = ctx["fmt"]; x, y, s = layout(fmt, shot or ctx["b"].shot)
     P = pose_for(ctx, extra); sh = shot or ctx["b"].shot
     if sh in ("wide", "side", "card") and not P.sit:
-        floor_shadow(cv, x + dx, y + 4, 520 * s); P.platform = ctx["video"].platform
-    if P.sit and sh != "phone": P.couch = (64, 150, 140)
+        floor_shadow(cv, x + dx, y - 6, 300 * s)
     char.draw_keyla(cv, x + dx, y, s, P)
 
 def shot_close(cv, ctx): draw_keyla(cv, ctx, "close")

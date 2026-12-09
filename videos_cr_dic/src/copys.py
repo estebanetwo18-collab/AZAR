@@ -16,7 +16,7 @@ def bad_words(s):
 
 C = {
  "V01": ("Reto: registrate en menos de 1 minuto", [
-   ("V1 directa", "¿Te registrás en menos de un minuto? Keyla lo hizo con cronómetro. Probalo vos y contanos cuánto duraste.", "Reto: registrate en 1 minuto", "Rápido y desde el cel"),
+   ("V1 directa", "¿Te registrás en menos de un minuto? Keyla lo hizo con cronómetro. ¿Sos más rápido? Probalo.", "Reto: registrate en 1 minuto", "Rápido y desde el cel"),
    ("V2 modismos ticos", "Mae, Keyla se registró en menos de un minuto. ¿Vos sos más rápido? Dele, que es facilito.", "¿Más rápido que Keyla?", "Dele, es facilito"),
    ("V3 informativa", "Registrarte toma menos de un minuto: datos básicos, verificás tu cuenta y listo. Keyla te muestra cómo.", "Registrate en menos de 1 minuto", "Paso a paso con Keyla")]),
  "V02": ("Registro desde el sillón 2.0", [
