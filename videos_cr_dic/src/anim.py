@@ -290,6 +290,8 @@ def draw_gags(cv, ctx):
             p, sc = pop_in(t, ctx["b"].t0 + g[0], 0.35); out = IO(prog(lt, 1.35, 1.6))
             size = 64 if fmt.tall else 52
             im = burst_img(g[2], size, WHITE if len(g) < 4 else g[3][0], ORANGE if len(g) < 4 else g[3][1])
+            while im.width > fmt.sw - 60 and size > 36:
+                size -= 4; im = burst_img(g[2], size, WHITE if len(g) < 4 else g[3][0], ORANGE if len(g) < 4 else g[3][1])
             dx, dy = (0.3, 0.24) if ctx["b"].shot == "close" else (0.5, 0.22)
             bx = fmt.X(dx) if len(g) < 5 else fmt.X(g[4][0]); by = fmt.Y(dy) if len(g) < 5 else fmt.Y(g[4][1])
             paste(cv, im, bx, by, p * (1 - out), sc * (1 + 0.03 * math.sin(lt * 20)), -6 + 3 * math.sin(lt * 7), text=True)
