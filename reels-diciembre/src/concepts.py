@@ -25,9 +25,9 @@ class Base:
         self.setup()
 
     # -- helpers de copy (todo lo que se escribe queda registrado para la revisión de cumplimiento)
-    def L(self, s, kind="h", size=110, count=None):
+    def L(self, s, kind="h", size=110, count=None, maxw=860):
         self.copy.append(count[2](CFG["BONO_MAX"]) if count else s)
-        return Line(s, kind, size, count)
+        return Line(s, kind, size, count, maxw)
     def amt(self, t0, size=150, dur=1.0, fmt=M, kind="amt"):
         return self.L(fmt(0), kind, size, count=(t0, dur, fmt))
     def note(self, *s): self.copy.extend(s)
@@ -118,7 +118,7 @@ class C02(Base):
     def setup(self):
         self.k = Keyla(FILES["P3"], 1.0, tint=(240, 215, 165), tint_amt=0.12, rim=(255, 200, 120), rim_side="l", bright=0.92)
         self.h = Block([self.L(self.hook[0], "h", 96), self.L(self.hook[1], "band", 92)], LX, 300, t_in=-0.3, t_out=1.4, gap=6)
-        self.o = Block([self.L("¡UN EXTRA", "neon", 132), self.L("PACK DE BIENVENIDA", "band", 72)], LX, 300, t_in=1.68, gap=10)
+        self.o = Block([self.L("¡UN EXTRA", "neon", 112), self.L("PACK DE BIENVENIDA", "band", 56, maxw=560)], LX, 300, t_in=1.68, gap=10)
         self.note("HASTA", M(CFG["BONO_MAX"]), "EN TUS PRIMEROS DEPÓSITOS")
         self.trails = LightTrails([((-120, 1500), (300, 700), (700, 560), (1200, 860)), ((1200, 420), (820, 980), (380, 1160), (-120, 900))], 1.45, seed=2)
         self.y_end = 960
@@ -191,7 +191,7 @@ class C04(Base):
     BG = bgs.EstudioNeon; TRANS = "la gift card sale del regalo del medio + whip pan con motion blur"
     MUSIC = "dembow"; ELEMENTS = "tres regalos que se sacuden, el del medio se abre, gift card, confeti"
     VARIANTS = {"A": dict(file="04A_gira_hook-descubri", hook=("ADIVINÁ QUÉ", "TE TRAJE")),
-                "B": dict(file="04B_gira_hook-guarde", hook=("¿YA VISTE LO QUE", "TE GUARDÉ?"))}
+                "B": dict(file="04B_gira_hook-guarde", hook=("MAE, ¿YA VISTE LO", "QUE TE GUARDÉ?"))}
     def setup(self):
         self.k = Keyla(FILES["P2"], 0.95, tint=(235, 205, 235), tint_amt=0.1, rim=(190, 110, 255), rim_side="l", rim_amt=0.6, bright=0.93)
         self.h = Block([self.L(self.hook[0], "h", 92), self.L(self.hook[1], "band", 90)], LX, 300, t_in=-0.3, t_out=2.05, gap=6)
@@ -248,10 +248,10 @@ class C05(Base):
         self.k = Keyla(FILES["P1"], 1.12, tint=(255, 185, 130), rim=(255, 150, 70), rim_side="r", rim_amt=0.6)
         lines = [self.L(self.hook[0], "h", 104 if self.v == "A" else 84), self.L(self.hook[1], "band", 96 if self.v == "A" else 84)]
         if self.hook[2]: lines.append(self.L(self.hook[2], "gold", 40))
-        self.h = Block(lines, RX, 300, "r", t_in=-0.3, gap=6)
+        self.h = Block(lines, RX - 36, 300, "r", t_in=-0.3, gap=6)
         y2 = self.h.y + self.h.height() + 50
-        self.o = Block([self.L("PACK DE BIENVENIDA · HASTA", "gold", 30), self.amt(1.85, 128), self.L("EN TUS PRIMEROS DEPÓSITOS", "subb", 28)], RX - 36, y2 + 28, "r", t_in=1.55, gap=6)
-        self.gbox = (RX - 640, y2, RX, y2 + 272)
+        self.o = Block([self.L("PACK DE BIENVENIDA · HASTA", "gold", 30), self.amt(1.85, 128), self.L("EN TUS PRIMEROS DEPÓSITOS", "subb", 28)], RX - 72, y2 + 28, "r", t_in=1.55, gap=6)
+        self.gbox = (RX - 676, y2, RX - 36, y2 + 272)
         self.y_end = y2 + 330
         self.fl = props.Floaters([(150, 520, "orn", 58, 0.25, ORANGE), (420, 360, "orn", 30, 0.45, GOLD), (960, 1180, "orn", 80, 0.9, (220, 60, 30)),
                                   (90, 980, "gift", 54, 0.85, ORANGE), (700, 1120, "orn", 40, 0.35, GOLD), (560, 230, "orn", 70, 0.95, GOLD)])
@@ -275,13 +275,13 @@ class C05(Base):
         if a > 0:
             x0, y0, x1, y1 = self.gbox; glass(cv, (x1 - (x1 - x0) * a, y0, x1, y1), 30, tint=(255, 210, 170), op=0.12, alpha=a)
         self.o.draw(cv, t)
-        end_card(cv, t, 4.3, RX, self.y_end, "r")
+        end_card(cv, t, 4.3, RX - 36, self.y_end, "r")
 
 # ======================================================================= 06 TUTORIAL 3 PASOS
 class C06(Base):
     ID, SLUG, DUR, COVER_T = "06", "pasos", 15.0, 12.0
     BG = bgs.Grafito; TRANS = "pantallas que deslizan (expo) + barrido diagonal al cierre"
-    VARIANTS = {"A": dict(file="06A_pasos_hook-3pasos", hook=("REGISTRATE", "EN 3 PASOS")),
+    VARIANTS = {"A": dict(file="06A_pasos_hook-3pasos", hook=("MAE, REGISTRATE", "EN 3 PASOS")),
                 "B": dict(file="06B_pasos_hook-rapido", hook=("ASÍ DE RÁPIDO", "SACÁS TU PACK"))}
     MUSIC = "tropical"; ELEMENTS = "celular con la app paso a paso, números en círculo"
     STEPS = [(1.6, "REGISTRATE"), (4.6, "PONÉ EL CÓDIGO"), (7.6, "ACTIVÁ TU PACK")]
@@ -404,7 +404,7 @@ class C07(Base):
         self.h = Block([self.L(self.hook[0], "h", 92), self.L(self.hook[1], "band", 88)], LX, 300, t_in=-0.3, gap=6)
         y = self.h.y + self.h.height() + 40; self.items = []
         for i, (t0, a, b) in enumerate(self.ITEMS):
-            blk = Block([self.L(a, "list", 40), self.L(b.format(M(CFG["BONO_MAX"])), "sub", 28)], LX + 110, y + 22, t_in=t0 + 0.12, gap=8)
+            blk = Block([self.L(a, "list", 40, maxw=600), self.L(b.format(M(CFG["BONO_MAX"])), "sub", 28, maxw=640)], LX + 110, y + 22, t_in=t0 + 0.12, gap=8)
             hh = blk.height() + 44
             self.items.append((t0, blk, y, hh, i + 1)); y += hh + 16
         self.y_end = y + 18
@@ -439,7 +439,7 @@ class C07(Base):
         for t0, blk, y, hh, n in self.items:
             p = EXPO(prog(t, t0, t0 + 0.45))
             if p > 0:
-                glass(cv, (LX, y, LX + 760 * (0.3 + 0.7 * p), y + hh), 26, tint=(255, 235, 215), op=0.14, alpha=p)
+                glass(cv, (LX, y, LX + 790 * (0.3 + 0.7 * p), y + hh), 26, tint=(255, 235, 215), op=0.14, alpha=p)
                 paste(cv, self.badge(n), LX + 58, y + hh / 2, p, 0.85 + 0.15 * p)
             blk.draw(cv, t)
         end_card(cv, t, 5.9, LX, self.y_end)
@@ -456,8 +456,8 @@ class C08(Base):
         ls = [self.L(self.hook[0], "h", 84 if self.v == "A" else 104)]
         if self.hook[1]: ls.append(self.L(self.hook[1], "outline", 96))
         ls.append(self.L(self.hook[2], "band", 84))
-        self.h = Block(ls, RX, 300, "r", t_in=-0.3, t_out=1.4, gap=6)
-        self.o = Block([self.L("TU PACK DE", "outline", 104), self.L("BIENVENIDA", "band", 96)], RX, 300, "r", t_in=1.67, gap=6)
+        self.h = Block(ls, RX - 36, 300, "r", t_in=-0.3, t_out=1.4, gap=6)
+        self.o = Block([self.L("TU PACK DE", "outline", 96), self.L("BIENVENIDA", "band", 88)], RX - 36, 300, "r", t_in=1.67, gap=6)
         self.note("HASTA", M(CFG["BONO_MAX"]), "EN TUS PRIMEROS DEPÓSITOS")
         self.y_end = 920
         self.fl = props.Floaters([(560, 1700, "gift", 60, 0.3, ORANGE), (700, 1560, "gift", 44, 0.45, ORANGE), (980, 1500, "orn", 36, 0.4, GOLD),
@@ -480,8 +480,8 @@ class C08(Base):
         pt = props.price_tag(t, 1.95, 2.1, 0.9, w=600, h=280)
         if pt is not None:
             p = EXPO(prog(t, 1.95, 2.45))
-            paste(cv, pt, RX + 40 - pt.width / 2 + (1 - p) * 160, 705, p, text=p > 0.98)
-        end_card(cv, t, 4.3, RX, self.y_end, "r")
+            paste(cv, pt, RX + 4 - pt.width / 2 + (1 - p) * 160, 705, p, text=p > 0.98)
+        end_card(cv, t, 4.3, RX - 36, self.y_end, "r")
         diag_sweep(cv, t, 1.42, 0.5)
 
 # ======================================================================= 09 LA FINAL / LA EMOCIÓN (estadio)
@@ -512,10 +512,10 @@ class C09(Base):
     def screen(self, scr, t):
         d = ImageDraw.Draw(scr); sw = scr.width
         d.rectangle((0, 0, sw, 300), fill=(14, 40, 20))
-        d.rectangle((20, 70, sw - 20, 290), outline=(80, 140, 90), width=2); d.line((sw / 2, 70, sw / 2, 290), fill=(80, 140, 90), width=2)
+        d.rectangle((20, 112, sw - 20, 290), outline=(80, 140, 90), width=2); d.line((sw / 2, 112, sw / 2, 290), fill=(80, 140, 90), width=2)
         d.ellipse((sw / 2 - 40, 140, sw / 2 + 40, 220), outline=(80, 140, 90), width=2)
-        if int(t * 2) % 2 == 0: d.ellipse((24, 26, 38, 40), fill=ORANGE)
-        d.text((46, 22), "EN VIVO", font=font("mont-ExtraBold", 18), fill=WHITE)
+        if int(t * 2) % 2 == 0: d.ellipse((24, 84, 38, 98), fill=ORANGE)       # debajo del notch
+        d.text((46, 80), "EN VIVO", font=font("mont-ExtraBold", 18), fill=WHITE)
         props.centered(d, sw, 330, "LOCAL   VS   VISITA", font("mont-ExtraBold", 22), WHITE)
         props.centered(d, sw, 372, "0 - 0", font("mont-Black", 52), WHITE)           # marcador (sin cuotas ni botones de apuesta)
         props.centered(d, sw, 440, "1ER TIEMPO", font("mont-Bold", 17), (190, 190, 190))
@@ -533,14 +533,14 @@ class C09(Base):
         if t < 3.3:
             pin = EXPO(prog(t, 0.2, 0.75)); pout = IO(prog(t, 2.85, 3.25))
             ph = props.phone(lambda s: self.screen(s, t), 300, 580)
-            paste(cv, ph, 276 - (1 - pin) * 600 - pout * 650 + c * 1.2, 872 + math.sin(t * 2) * 6, pin, rot=4, text=pin > 0.98 and pout < 0.02)
+            paste(cv, ph, 296 - (1 - pin) * 600 - pout * 650 + c * 1.2, 872 + math.sin(t * 2) * 6, pin, rot=4, text=pin > 0.98 and pout < 0.02)
 
     def ui(self, cv, t):
         self.h.draw(cv, t); self.m.draw(cv, t); self.o.draw(cv, t)
         pt = props.price_tag(t, 3.75, 3.85, 0.9)
         if pt is not None:
             p = EXPO(prog(t, 3.75, 4.25))
-            paste(cv, pt, LX - 40 + pt.width / 2 - (1 - p) * 160, 790, p, text=p > 0.98)
+            paste(cv, pt, LX - 20 + pt.width / 2 - (1 - p) * 160, 790, p, text=p > 0.98)
         end_card(cv, t, 4.95, LX, self.y_end)
 
 # ======================================================================= 10 ¡DE UNA, MAE!

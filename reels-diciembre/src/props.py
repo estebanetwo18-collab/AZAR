@@ -216,8 +216,14 @@ def price_tag(t, t0, count_t0=None, count_dur=1.0, w=620, h=290, label="HASTA"):
     d.text((pad + sk + 40, pad + 30), label, font=font("monti-ExtraBold", 30), fill=(255, 255, 255, a))
     v = count_value(t, count_t0 if count_t0 is not None else t0 + 0.2, count_dur)
     s = money(v); main, dec = (s.split(".", 1) + [""])[:2]
-    f1, f2 = font("monti-Black", 128), font("monti-Black", 64)
     x = pad + sk + 26; y = pad + 66
+    s1, s2 = 128, 64
+    avail = pad + w - sk * 0.75 - 34 - x                     # borde derecho del rombo a la altura del precio
+    f1, f2 = font("monti-Black", s1), font("monti-Black", s2)
+    tot = f1.getlength(main) + 4 + (f2.getlength("." + dec) if dec else 0)
+    if tot > avail:
+        k = avail / tot; s1, s2 = int(s1 * k), int(s2 * k)
+        f1, f2 = font("monti-Black", s1), font("monti-Black", s2); y += int((128 - s1) * 0.55)
     d.text((x, y), main, font=f1, fill=(255, 255, 255, a))
     x2 = x + f1.getlength(main) + 4
     if dec: d.text((x2, y + 10), "." + dec, font=f2, fill=GOLD + (a,))

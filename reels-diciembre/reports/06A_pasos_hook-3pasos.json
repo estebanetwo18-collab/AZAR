@@ -8,8 +8,9 @@
  "music": "tropical",
  "elements": "celular con la app paso a paso, números en círculo",
  "copy": [
-  "REGISTRATE",
+  "MAE, REGISTRATE",
   "EN 3 PASOS",
+  "REGISTRATE",
   "PONÉ EL CÓDIGO",
   "ACTIVÁ TU PACK",
   "PACK DE BIENVENIDA",
@@ -39,6 +40,6 @@
  "n_violations": 0,
  "cta_seconds_end": 3.5,
  "legal_seconds_end": 0.0,
- "size_mb": 24.04,
+ "size_mb": 24.07,
  "has_audio": true
 }

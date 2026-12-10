@@ -8,8 +8,8 @@
  "music": "dembow",
  "elements": "tres regalos que se sacuden, el del medio se abre, gift card, confeti",
  "copy": [
-  "¿YA VISTE LO QUE",
-  "TE GUARDÉ?",
+  "MAE, ¿YA VISTE LO",
+  "QUE TE GUARDÉ?",
   "TU PACK DE",
   "BIENVENIDA",
   "HASTA",
@@ -25,6 +25,6 @@
  "n_violations": 0,
  "cta_seconds_end": 3.83,
  "legal_seconds_end": 0.0,
- "size_mb": 14.91,
+ "size_mb": 14.92,
  "has_audio": true
 }

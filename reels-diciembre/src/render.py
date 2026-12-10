@@ -1,6 +1,6 @@
 """Render de los reels + portadas + hojas de contacto + revisión de cumplimiento.
 
-Uso:  python3 src/render.py            -> los 10 conceptos, variantes A y B
+Uso:  python3 src/render.py            -> los 10 conceptos, una versión cada uno (ELEGIDA)
       python3 src/render.py --solo-hojas -> rehace hojas de contacto y revisión sin renderizar
       python3 src/render.py 01 06      -> solo esos conceptos
 """
@@ -19,6 +19,9 @@ FORBIDDEN = ["ganancia segura", "garantiz", "dinero facil", "hacete rico", "hazt
              # pedido del cliente (2026-12-08): nada de casino ni palabras relacionadas en pantalla
              "casino", "apuest", "apost", "tragamoneda", "ruleta", "jackpot", "slot", "jugá", "jugas", "jugar", "juego",
              "giros", "girá", "gira y", "cuota", "momio", "empate", "fichas", "suerte"]
+
+# una sola versión por concepto: la del hook con modismo tico (pedido del cliente 2026-12-09)
+ELEGIDA = {"01": "A", "02": "B", "03": "B", "04": "B", "05": "B", "06": "A", "07": "B", "08": "A", "09": "B", "10": "A"}
 
 def norm(s):
     return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if unicodedata.category(c) != "Mn")
@@ -73,7 +76,7 @@ def contact(name, dur, n=8):
 
 def main(ids):
     for d in (OUT, COV, SHEETS, REP): os.makedirs(d, exist_ok=True)
-    jobs = [(c.ID, v) for c in concepts.CONCEPTS if (not ids or c.ID in ids) for v in ("A", "B")]
+    jobs = [(c.ID, ELEGIDA[c.ID]) for c in concepts.CONCEPTS if (not ids or c.ID in ids)]
     if HOJAS:      # solo hojas + revisión, leyendo los reportes ya generados
         reps = [json.load(open(os.path.join(REP, concepts.BY_ID[c].VARIANTS[v]["file"] + ".json"))) for c, v in jobs]
     else:

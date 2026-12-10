@@ -125,7 +125,7 @@ def paste(cv, img, x, y, alpha=1.0, scale=1.0, anchor="c", text=False, rot=0):
     x0, y0 = {"c": (x - w / 2, y - h / 2), "bc": (x - w / 2, y - h), "lc": (x, y - h / 2),
               "rc": (x - w, y - h / 2), "tl": (x, y)}[anchor]
     x0, y0 = int(round(x0)), int(round(y0))
-    if text and alpha > 0.5: TEXT_BOXES.append((x0, y0, x0 + w, y0 + h))
+    if text and alpha > 0.5: TEXT_BOXES.append((x0 + 26, y0 + 26, x0 + w - 26, y0 + h - 26))   # sin la sombra/pad de la imagen
     sx, sy, ex, ey = max(0, -x0), max(0, -y0), min(w, W - x0), min(h, H - y0)
     if ex <= sx or ey <= sy: return
     part = img.crop((sx, sy, ex, ey)) if (sx or sy or ex < w or ey < h) else img
@@ -141,15 +141,15 @@ def diag_mask(w, h, p, slant=0.35, reverse=False):
 
 class Line:
     """Una línea de titular. Las palabras suben desde detrás de una línea (máscara) con stagger de 70 ms."""
-    def __init__(self, s, kind="h", size=110, count=None):
+    def __init__(self, s, kind="h", size=110, count=None, maxw=860):
         self.kind, self.size, self.count = kind, size, count
         self.band = kind in ("band", "bandamt")
         self.s = None; self._lay(s)
-        maxw = 900                        # márgenes laterales de seguridad (6 %)
+        # maxw por defecto 860: márgenes laterales de seguridad (6 %) + holgura para el zoom de cámara
         for _ in range(6):
             w = self.size_wh()[0] if not count else self.size_wh()[0] * 1.08
             if w <= maxw: break
-            self.size = max(30, int(self.size * maxw / w) - 1); self.s = None; self._lay(s)
+            self.size = max(16, int(self.size * maxw / w) - 1); self.s = None; self._lay(s)
 
     def _lay(self, s):
         if s == self.s: return
@@ -530,7 +530,9 @@ def render(frame_fn, duration, out_path, cover_t=None, cover_path=None):
         arr = frame_fn(t)
         vis.append((bool(FLAGS.get("cta")), bool(FLAGS.get("legal"))))
         for (x0, y0, x1, y1) in TEXT_BOXES:
-            if y0 < SAFE_TOP - 4 or y1 > SAFE_BOT + 4 or x0 < SAFE_X - 30 or x1 > W - SAFE_X + 30:   # 30 px = sombra/pad del render
+            # posición real en pantalla tras el zoom base de cámara (1.02) + 8 px de vaivén
+            zx0, zx1 = W / 2 + (x0 - W / 2) * 1.02, W / 2 + (x1 - W / 2) * 1.02
+            if y0 < SAFE_TOP - 4 or y1 > SAFE_BOT + 4 or zx0 < SAFE_X - 8 or zx1 > W - SAFE_X + 8:
                 viol.append((round(t, 2), (x0, y0, x1, y1)))
         if cover_path and cover_t is not None and i == int(round(cover_t * FPS)):
             Image.fromarray(arr).save(cover_path)
